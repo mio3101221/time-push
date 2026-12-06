@@ -1,7 +1,7 @@
 import { Application, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 
 export async function createScene(stage) {
-  const brushFonts = await document.fonts.load('400 27px "Yuji Boku"');
+  const brushFonts = await document.fonts.load('400 32px "Yuji Boku"');
   if (brushFonts.length === 0) {
     throw new Error("The Yuji Boku web font could not be loaded.");
   }
@@ -18,7 +18,7 @@ export async function createScene(stage) {
     style: {
       fill: 0xf5f2ec,
       fontFamily: '"Yuji Boku", serif',
-      fontSize: 27,
+      fontSize: 32,
       fontWeight: "400",
     },
   });

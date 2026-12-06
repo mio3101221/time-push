@@ -162,19 +162,19 @@ function drawScenery(scenery, width, height) {
     .rect(0, 0, width, height)
     .fill(0x18263b)
     .rect(houseWidth, 0, width - houseWidth, groundY)
-    .fill(0x24364e)
+    .fill(0x344b65)
     .rect(0, groundY, width, height - groundY)
     .fill(0x91a7bd);
 
   addPolygon(scenery, [
-    [houseWidth + width * 0.03, groundY],
-    [houseWidth + width * 0.10, height * 0.49],
-    [houseWidth + width * 0.17, groundY],
+    [houseWidth + width * 0.02, groundY],
+    [houseWidth + width * 0.055, height * 0.49],
+    [houseWidth + width * 0.09, groundY],
   ], 0x19283b);
   addPolygon(scenery, [
-    [houseWidth + width * 0.22, groundY],
-    [houseWidth + width * 0.29, height * 0.54],
-    [houseWidth + width * 0.36, groundY],
+    [houseWidth + width * 0.35, groundY],
+    [houseWidth + width * 0.40, height * 0.54],
+    [houseWidth + width * 0.45, groundY],
   ], 0x1b2b40);
   addPolygon(scenery, [
     [houseWidth, groundY],
@@ -284,36 +284,36 @@ function createShogun() {
 
 function createServant() {
   const figure = new Container();
+  const robeColor = 0x27344b;
 
   addPolygon(figure, [
     [-5, -24], [10, -23], [21, -5], [14, 0], [-9, 0], [-17, -12],
-  ], 0x29374d);
+  ], robeColor);
   addPolygon(figure, [
     [-7, -28], [-18, -22], [-36, -16], [-44, -9], [-38, -3],
     [-22, -8], [-3, -13], [9, -20],
-  ], 0x39465a);
+  ], robeColor);
   addPolygon(figure, [
-    [-11, -57], [8, -57], [18, -31], [8, -17], [-13, -22], [-24, -36],
-  ], 0x34435a);
+    [-13, -56], [11, -56], [22, -24], [14, -12], [-18, -12], [-25, -31],
+  ], robeColor);
   addPolygon(figure, [
     [-13, -48], [-23, -45], [-39, -33], [-34, -27], [-18, -36], [-5, -38],
-  ], 0x465269);
-  const face = new Graphics().ellipse(-5, -66, 10, 12).fill(0xd9bd9e);
-  const hair = new Graphics()
-    .ellipse(-5, -76, 10, 4)
-    .fill(0x151820)
-    .rect(-13, -68, 3, 8)
-    .fill(0x151820);
-  const nose = createPolygon([
-    [-14, -66], [-19, -63], [-14, -61],
-  ], 0xd9bd9e);
-  const hands = new Graphics()
-    .circle(-34, -28, 4)
-    .fill(0xd9bd9e)
-    .circle(14, -18, 4)
-    .fill(0xd9bd9e);
+  ], robeColor);
+  const head = new Graphics()
+    .ellipse(-5, -66, 10, 12)
+    .fill(robeColor)
+    .ellipse(-5, -80, 3.5, 6)
+    .fill(robeColor);
+  const collar = new Graphics()
+    .moveTo(-11, -55)
+    .lineTo(0, -38)
+    .lineTo(11, -55)
+    .stroke({ color: 0x1b2538, width: 1.5 });
+  const obi = new Graphics()
+    .rect(-15, -30, 30, 5)
+    .fill(0x56647b);
 
-  figure.addChild(face, hair, nose, hands);
+  figure.addChild(head, collar, obi);
   return figure;
 }
 
@@ -336,11 +336,6 @@ export function createStage1() {
         fontFamily: "sans-serif",
         fontSize: 19,
         fontWeight: "700",
-      });
-      const instruction = createStageText({
-        fill: 0x26364b,
-        fontFamily: "sans-serif",
-        fontSize: 15,
       });
       const resultTimes = createStageText({
         fill: 0xe7ebf2,
@@ -397,7 +392,6 @@ export function createStage1() {
         sandal.container,
         speechBubble,
         prompt,
-        instruction,
         resultPanel,
         resultTimes,
         resultDifference,
@@ -430,18 +424,27 @@ export function createStage1() {
         sandal.container.position.set(houseWidth * 0.88, platformY - 89 * sandalScale);
         sandal.container.scale.set(sandalScale);
 
+        const tailStartX = -bubbleWidth / 2 + 26;
+        const tailEndX = -bubbleWidth / 2 + 48;
+        const tailY = bubbleHeight / 2 - 2;
+        const tailTipX = -bubbleWidth / 2 + 10;
+        const tailTipY = bubbleHeight / 2 + 12;
         speechBubble.clear()
-          .moveTo(-bubbleWidth / 2 + 24, bubbleHeight / 2 - 7)
-          .lineTo(-bubbleWidth / 2 + 8, bubbleHeight / 2 + 11)
-          .lineTo(-bubbleWidth / 2 + 45, bubbleHeight / 2 - 1)
-          .closePath()
-          .fill(0xeee1c6)
           .roundRect(-bubbleWidth / 2, -bubbleHeight / 2, bubbleWidth, bubbleHeight, 12)
           .fill(0xeee1c6)
           .stroke({ color: 0x9b896d, width: 2 });
+        speechBubble
+          .moveTo(tailStartX, tailY)
+          .lineTo(tailTipX, tailTipY)
+          .lineTo(tailEndX, tailY)
+          .closePath()
+          .fill(0xeee1c6)
+          .moveTo(tailStartX, tailY)
+          .lineTo(tailTipX, tailTipY)
+          .lineTo(tailEndX, tailY)
+          .stroke({ color: 0x9b896d, width: 2 });
         speechBubble.position.set(bubbleX, bubbleY);
         prompt.position.set(bubbleX, bubbleY);
-        instruction.position.set(centerX, height * 0.785);
         resultPanel.clear()
           .roundRect(-Math.min(width - 20, 400) / 2, -39, Math.min(width - 20, 400), 78, 14)
           .fill({ color: 0x17243a, alpha: 0.86 })
@@ -451,7 +454,6 @@ export function createStage1() {
         resultDifference.position.set(centerX, height * 0.735);
         remark.position.set(centerX, height * 0.78);
         prompt.style.fontSize = Math.min(19, width * 0.048);
-        instruction.style.fontSize = Math.min(15, width * 0.038);
         resultTimes.style.fontSize = Math.min(17, width * 0.04);
         resultDifference.style.fontSize = Math.min(16, width * 0.038);
         remark.style.fontSize = Math.min(22, width * 0.052);
@@ -473,12 +475,9 @@ export function createStage1() {
 
         prompt.text = isReady
           ? `${snapshot.targetSeconds}秒、温めて参れ`
-          : isWarming
-            ? "頃合いを見て参れ"
-            : "温めの結果";
-        instruction.text = isWarming
-            ? "頃合いを見て、もう一度押せ"
-            : "";
+          : "頃合いを見て参れ";
+        speechBubble.visible = !isResult;
+        prompt.visible = !isResult;
         buttonLabel.text = isReady
           ? "温め始める"
           : isWarming
