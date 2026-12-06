@@ -1,3 +1,5 @@
+import { createGame } from "./game.js";
 import { createScene } from "./createScene.js";
 
-await createScene(document.body);
+const game = createGame();
+await createScene(game);
