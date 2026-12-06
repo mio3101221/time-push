@@ -17,6 +17,7 @@ export async function createScene(stage) {
       fontWeight: "700",
     },
   });
+  stage.mount(app);
   title.anchor.set(0.5);
   app.stage.addChild(title);
 
@@ -26,6 +27,5 @@ export async function createScene(stage) {
 
   layoutTitle();
   app.renderer.on("resize", layoutTitle);
-  stage.mount(app);
   document.body.appendChild(app.canvas);
 }
