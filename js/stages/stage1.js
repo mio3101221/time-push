@@ -103,24 +103,26 @@ function createText(text, style) {
 function createSandal() {
   const sandal = new Container();
   const glow = new Graphics()
-    .ellipse(0, 10, 70, 90)
+    .ellipse(0, 2, 55, 94)
     .fill({ color: coldColor, alpha: 0.16 });
   const sole = new Graphics()
-    .moveTo(0, -80)
-    .bezierCurveTo(34, -74, 51, -35, 46, 15)
-    .bezierCurveTo(42, 59, 22, 80, 0, 82)
-    .bezierCurveTo(-22, 80, -42, 59, -46, 15)
-    .bezierCurveTo(-51, -35, -34, -74, 0, -80)
+    .moveTo(0, -84)
+    .bezierCurveTo(25, -84, 43, -67, 44, -42)
+    .bezierCurveTo(45, -10, 36, 43, 26, 69)
+    .bezierCurveTo(20, 84, 10, 89, 0, 89)
+    .bezierCurveTo(-10, 89, -20, 84, -26, 69)
+    .bezierCurveTo(-36, 43, -45, -10, -44, -42)
+    .bezierCurveTo(-43, -67, -25, -84, 0, -84)
     .closePath()
     .fill(0xffffff)
     .stroke({ color: 0xf2f5fc, width: 3 });
   const straps = new Graphics()
-    .moveTo(0, -24)
-    .lineTo(-28, 12)
-    .moveTo(0, -24)
-    .lineTo(28, 12)
+    .moveTo(0, -46)
+    .lineTo(-28, 14)
+    .moveTo(0, -46)
+    .lineTo(28, 14)
     .stroke({ color: 0xf6e7c9, width: 10, cap: "round", join: "round" })
-    .circle(0, -24, 5)
+    .circle(0, -46, 5)
     .fill(0xfff8ea);
 
   sandal.addChild(glow, sole, straps);
@@ -270,26 +272,13 @@ function createShogun() {
   const nose = createPolygon([
     [9, -77], [15, -74], [9, -72],
   ], 0xe3c7a8);
-  const fan = new Graphics()
-    .moveTo(23, -45)
-    .lineTo(42, -64)
-    .lineTo(53, -41)
-    .lineTo(27, -36)
-    .closePath()
-    .fill(0xe8d6b3)
-    .stroke({ color: 0x8c704d, width: 1 })
-    .moveTo(28, -40)
-    .lineTo(42, -61)
-    .moveTo(35, -39)
-    .lineTo(47, -53)
-    .stroke({ color: 0x9a7956, width: 1 });
   const feet = new Graphics()
     .roundRect(-21, -6, 18, 6, 2)
     .fill(0x171b25)
     .roundRect(4, -6, 18, 6, 2)
     .fill(0x171b25);
 
-  figure.addChild(face, hair, nose, fan, feet);
+  figure.addChild(face, hair, nose, feet);
   return figure;
 }
 
@@ -341,12 +330,6 @@ export function createStage1() {
       const snowfall = new Container();
       const shogun = createShogun();
       const servant = createServant();
-      const subtitle = createText("SHOGUN'S WINTER CHALLENGE", {
-        fill: 0x8290a5,
-        fontFamily: "sans-serif",
-        fontSize: 11,
-        letterSpacing: 3,
-      });
       const speechBubble = new Graphics();
       const prompt = createStageText({
         fill: 0x302a29,
@@ -413,7 +396,6 @@ export function createStage1() {
         servant,
         sandal.container,
         speechBubble,
-        subtitle,
         prompt,
         instruction,
         resultPanel,
@@ -444,8 +426,8 @@ export function createStage1() {
         shogun.scale.set(characterScale);
         servant.position.set(width * 0.82, height * 0.78);
         servant.scale.set(characterScale * 0.9);
-        const sandalScale = characterScale * 0.45;
-        sandal.container.position.set(houseWidth * 0.88, platformY - 82 * sandalScale);
+        const sandalScale = characterScale * 0.6;
+        sandal.container.position.set(houseWidth * 0.88, platformY - 89 * sandalScale);
         sandal.container.scale.set(sandalScale);
 
         speechBubble.clear()
@@ -459,7 +441,6 @@ export function createStage1() {
           .stroke({ color: 0x9b896d, width: 2 });
         speechBubble.position.set(bubbleX, bubbleY);
         prompt.position.set(bubbleX, bubbleY);
-        subtitle.position.set(centerX, 59);
         instruction.position.set(centerX, height * 0.785);
         resultPanel.clear()
           .roundRect(-Math.min(width - 20, 400) / 2, -39, Math.min(width - 20, 400), 78, 14)
@@ -495,9 +476,7 @@ export function createStage1() {
           : isWarming
             ? "頃合いを見て参れ"
             : "温めの結果";
-        instruction.text = isReady
-          ? "感覚を頼りに、ちょうどを狙え"
-          : isWarming
+        instruction.text = isWarming
             ? "頃合いを見て、もう一度押せ"
             : "";
         buttonLabel.text = isReady

@@ -1,6 +1,11 @@
 import { Application, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 
 export async function createScene(stage) {
+  const brushFonts = await document.fonts.load('400 27px "Yuji Boku"');
+  if (brushFonts.length === 0) {
+    throw new Error("The Yuji Boku web font could not be loaded.");
+  }
+
   const app = new Application();
   await app.init({
     antialias: true,
@@ -12,9 +17,9 @@ export async function createScene(stage) {
     text: "あたた名人",
     style: {
       fill: 0xf5f2ec,
-      fontFamily: "sans-serif",
+      fontFamily: '"Yuji Boku", serif',
       fontSize: 27,
-      fontWeight: "700",
+      fontWeight: "400",
     },
   });
   stage.mount(app);
