@@ -1,5 +1,4 @@
-import { createGame } from "./game.js";
 import { createScene } from "./createScene.js";
+import { createStage } from "./stages/index.js";
 
-const game = createGame();
-await createScene(game);
+await createScene(createStage(1));
