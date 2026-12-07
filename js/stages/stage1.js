@@ -5,19 +5,19 @@ const warmColor = 0xff873d;
 
 function createTarget(previousTarget) {
   if (previousTarget === undefined) {
-    return Math.floor(Math.random() * 10) + 1;
+    return Math.floor(Math.random() * 5) + 1;
   }
 
-  const choice = Math.floor(Math.random() * 9) + 1;
+  const choice = Math.floor(Math.random() * 4) + 1;
   return choice >= previousTarget ? choice + 1 : choice;
 }
 
 function getRemark(difference) {
   const absoluteDifference = Math.abs(difference);
-  if (absoluteDifference <= 0.5) {
+  if (absoluteDifference <= 0.3) {
     return "あっぱれ！草履取りの頭としよう";
   }
-  if (absoluteDifference <= 1.5) {
+  if (absoluteDifference <= 1) {
     return "なかなかやるではないか";
   }
   return difference < 0 ? "冷たいわ！" : "さては尻に敷いておったな！";
