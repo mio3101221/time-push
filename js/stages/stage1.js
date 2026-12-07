@@ -382,7 +382,7 @@ function createStageText(style) {
   return createText("", style);
 }
 
-export function createStage1() {
+export function createStage1({ onHome } = {}) {
   const game = createGame();
 
   return {
@@ -425,6 +425,13 @@ export function createStage1() {
         fontSize: 18,
         fontWeight: "700",
       });
+      const homeButton = new Graphics();
+      const homeButtonLabel = createStageText({
+        fill: 0x111722,
+        fontFamily: "sans-serif",
+        fontSize: 16,
+        fontWeight: "700",
+      });
       const flakes = [];
       let layoutMetrics;
       let activePointerId = null;
@@ -441,6 +448,13 @@ export function createStage1() {
           }
         } else if (phase === "result") {
           game.reset();
+        }
+      });
+      homeButton.eventMode = "static";
+      homeButton.cursor = "pointer";
+      homeButton.on("pointerdown", () => {
+        if (game.getSnapshot().phase === "result") {
+          onHome?.();
         }
       });
 
@@ -487,6 +501,8 @@ export function createStage1() {
         remark,
         button,
         buttonLabel,
+        homeButton,
+        homeButtonLabel,
       );
 
       function updateScene(snapshot) {
@@ -595,6 +611,8 @@ export function createStage1() {
         remark.style.fontSize = Math.min(22, width * 0.052);
         button.position.set(centerX, height - 38);
         buttonLabel.position.copyFrom(button.position);
+        homeButton.position.set(centerX, height - 38);
+        homeButtonLabel.position.copyFrom(homeButton.position);
 
         flakes.forEach((flake) => {
           flake.dot.position.set(
@@ -602,7 +620,7 @@ export function createStage1() {
             flake.yRatio * height,
           );
         });
-        updateScene(game.getSnapshot());
+        drawState(game.getSnapshot());
       }
 
       function drawState(snapshot) {
@@ -621,6 +639,8 @@ export function createStage1() {
             : isPresenting
               ? "差し出し中…"
               : "もう一度";
+        homeButton.visible = isResult;
+        homeButtonLabel.visible = isResult;
 
         resultPanel.visible = isResult;
         resultTimes.visible = isResult;
@@ -638,16 +658,29 @@ export function createStage1() {
         const warmth = isReady ? 0 : Math.min(snapshot.elapsedSeconds / snapshot.targetSeconds, 1);
         sandal.setHeat(warmth);
         updateScene(snapshot);
+        const { width } = layoutMetrics ?? { width: app.renderer.width };
+        const resultButtonWidth = Math.min(144, (width - 36) / 2);
+        const buttonWidth = isResult ? resultButtonWidth : 264;
+        const buttonOffset = isResult ? resultButtonWidth / 2 + 8 : 0;
+        button.position.x = app.renderer.width / 2 - buttonOffset;
+        buttonLabel.position.copyFrom(button.position);
+        homeButton.position.x = app.renderer.width / 2 + buttonOffset;
+        homeButtonLabel.position.copyFrom(homeButton.position);
         button.clear()
-          .roundRect(-132, -25, 264, 50, 25)
+          .roundRect(-buttonWidth / 2, -25, buttonWidth, 50, 25)
           .fill(0xffd791)
           .stroke({ color: 0xffe6bd, width: 2 });
+        homeButton.clear()
+          .roundRect(-resultButtonWidth / 2, -25, resultButtonWidth, 50, 25)
+          .fill(0xffd791)
+          .stroke({ color: 0xffe6bd, width: 2 });
+        homeButtonLabel.text = "ホームへ";
       }
 
       layout();
       game.subscribe(drawState);
       app.renderer.on("resize", layout);
-      app.ticker.add((ticker) => {
+      const tick = (ticker) => {
         flakes.forEach((flake) => {
           flake.dot.y += flake.speed * ticker.deltaTime;
           flake.dot.x += Math.sin(flake.dot.y * 0.015 + flake.drift) * 0.04 * ticker.deltaTime;
@@ -665,9 +698,10 @@ export function createStage1() {
             game.completePresentation();
           }
         }
-      });
+      };
+      app.ticker.add(tick);
 
-      document.addEventListener("keydown", (event) => {
+      const onKeyDown = (event) => {
         if (event.code !== "Space") {
           return;
         }
@@ -683,9 +717,9 @@ export function createStage1() {
         } else if (phase === "result") {
           game.reset();
         }
-      });
+      };
 
-      document.addEventListener("keyup", (event) => {
+      const onKeyUp = (event) => {
         if (event.code !== "Space") {
           return;
         }
@@ -695,9 +729,9 @@ export function createStage1() {
           spaceStartedWarming = false;
           game.stop();
         }
-      });
+      };
 
-      window.addEventListener("blur", () => {
+      const onBlur = () => {
         const releaseWarming = spaceStartedWarming || activePointerId !== null;
         spaceHeld = false;
         spaceStartedWarming = false;
@@ -705,7 +739,18 @@ export function createStage1() {
         if (releaseWarming) {
           game.stop();
         }
-      });
+      };
+      document.addEventListener("keydown", onKeyDown);
+      document.addEventListener("keyup", onKeyUp);
+      window.addEventListener("blur", onBlur);
+
+      return () => {
+        app.renderer.off("resize", layout);
+        app.ticker.remove(tick);
+        document.removeEventListener("keydown", onKeyDown);
+        document.removeEventListener("keyup", onKeyUp);
+        window.removeEventListener("blur", onBlur);
+      };
     },
   };
 }

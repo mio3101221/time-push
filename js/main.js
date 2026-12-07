@@ -1,4 +1,11 @@
 import { createScene } from "./createScene.js";
 import { createStage } from "./stages/index.js";
+import { createHomeScreen } from "./homeScreen.js";
 
-await createScene(createStage(1));
+const scene = await createScene();
+
+function showHome() {
+  scene.show(createHomeScreen(() => scene.show(createStage(1, showHome))));
+}
+
+showHome();
