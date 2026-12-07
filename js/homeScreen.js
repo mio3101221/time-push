@@ -1,0 +1,165 @@
+import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+
+function mixColor(from, to, progress) {
+  const start = [from >> 16, (from >> 8) & 0xff, from & 0xff];
+  const end = [to >> 16, (to >> 8) & 0xff, to & 0xff];
+  const channels = start.map((value, index) =>
+    Math.round(value + (end[index] - value) * progress));
+  return (channels[0] << 16) | (channels[1] << 8) | channels[2];
+}
+
+function drawShogun(container) {
+  const ink = 0x4a2635;
+  container.addChild(
+    new Graphics()
+      .moveTo(-39, 0).lineTo(-31, -59).lineTo(-21, -84)
+      .lineTo(21, -84).lineTo(31, -59).lineTo(39, 0)
+      .closePath().fill(ink),
+    new Graphics()
+      .moveTo(-28, -59).lineTo(-43, -48).lineTo(-35, -20)
+      .lineTo(-17, -31).lineTo(17, -31).lineTo(35, -20)
+      .lineTo(43, -48).lineTo(28, -59).closePath().fill(0x9d4650),
+    new Graphics().ellipse(0, -89, 15, 18).fill(0xf0c69d),
+    new Graphics()
+      .ellipse(0, -111, 5, 12).fill(ink)
+      .rect(-7, -105, 14, 4).fill(ink),
+    new Graphics()
+      .moveTo(-14, -66).lineTo(0, -45).lineTo(14, -66)
+      .stroke({ color: 0xf0c69d, width: 3 }),
+    new Graphics()
+      .moveTo(-7, -56).lineTo(0, -28).lineTo(7, -56)
+      .closePath().fill(0xe9d2ac),
+  );
+}
+
+function drawPancakes(container) {
+  container.addChild(
+    new Graphics()
+      .ellipse(0, 0, 78, 20).fill(0xffebc3)
+      .ellipse(0, -14, 66, 17).fill(0xd98b43)
+      .ellipse(0, -25, 62, 16).fill(0xf2bd69)
+      .ellipse(0, -39, 57, 16).fill(0xd98b43)
+      .ellipse(0, -51, 53, 16).fill(0xf7ca78)
+      .ellipse(0, -55, 17, 7).fill(0xffe6a3)
+      .roundRect(-4, -70, 8, 14, 3).fill(0xf0a949)
+      .circle(0, -72, 5).fill(0xffedb5),
+  );
+}
+
+export function createHomeScreen(onStart) {
+  return {
+    showGlobalTitle: false,
+    mount(app) {
+      const background = new Graphics();
+      const rays = new Graphics();
+      const shogun = new Container();
+      const pancakes = new Container();
+      const steam = new Graphics();
+      const title = new Text({
+        text: "あたた名人",
+        style: {
+          fill: 0xfff4d8,
+          fontFamily: '"Yuji Boku", serif',
+          fontSize: 64,
+          dropShadow: { color: 0xa64032, blur: 4, distance: 3, angle: Math.PI / 2 },
+        },
+      });
+      const button = new Graphics();
+      const buttonLabel = new Text({
+        text: "あたためはじめる",
+        style: {
+          fill: 0x3e2830,
+          fontFamily: "sans-serif",
+          fontSize: 18,
+          fontWeight: "700",
+        },
+      });
+
+      drawShogun(shogun);
+      drawPancakes(pancakes);
+      title.anchor.set(0.5);
+      buttonLabel.anchor.set(0.5);
+      button.eventMode = "static";
+      button.cursor = "pointer";
+      button.on("pointertap", onStart);
+
+      app.stage.addChild(background, rays, shogun, pancakes, steam, title, button, buttonLabel);
+
+      function layout() {
+        const { width, height } = app.renderer;
+        const topColor = 0xffc276;
+        const bottomColor = 0xe85a49;
+        background.clear();
+        const bands = 40;
+        for (let index = 0; index < bands; index += 1) {
+          const progress = index / (bands - 1);
+          background
+            .rect(0, height * index / bands, width, height / bands + 1)
+            .fill(mixColor(topColor, bottomColor, progress));
+        }
+
+        rays.clear();
+        const centerY = height * 0.53;
+        const radius = Math.hypot(width, height);
+        const count = 18;
+        for (let index = 0; index < count; index += 1) {
+          const angle = index * Math.PI * 2 / count;
+          const spread = Math.PI / count * 0.48;
+          rays
+            .moveTo(0, 0)
+            .lineTo(Math.cos(angle - spread) * radius, Math.sin(angle - spread) * radius)
+            .lineTo(Math.cos(angle + spread) * radius, Math.sin(angle + spread) * radius)
+            .closePath()
+            .fill({ color: 0xffe4a0, alpha: index % 2 === 0 ? 0.16 : 0.08 });
+        }
+        rays.position.set(width / 2, centerY);
+
+        const scale = Math.min(1, width / 390, height / 570);
+        shogun.scale.set(scale);
+        shogun.position.set(width * 0.32, height * 0.56);
+        pancakes.scale.set(scale);
+        pancakes.position.set(width * 0.70, height * 0.57);
+        steam.position.copyFrom(pancakes.position);
+        steam.scale.set(scale);
+
+        title.style.fontSize = Math.min(72, width * 0.17);
+        title.position.set(width / 2, height * 0.16);
+        button.position.set(width / 2, height - 48);
+        button.clear()
+          .roundRect(-Math.min(300, width - 40) / 2, -25, Math.min(300, width - 40), 50, 25)
+          .fill(0xffd791)
+          .stroke({ color: 0xffe6bd, width: 2 });
+        buttonLabel.position.copyFrom(button.position);
+        buttonLabel.style.fontSize = Math.min(19, width * 0.05);
+      }
+
+      function drawSteam(time) {
+        steam.clear();
+        for (let index = 0; index < 3; index += 1) {
+          const sway = Math.sin(time * 1.7 + index * 1.4) * 7;
+          const x = (index - 1) * 19;
+          steam
+            .moveTo(x, -81)
+            .bezierCurveTo(x - 9 + sway, -96, x + 10 - sway, -108, x + sway, -123)
+            .stroke({ color: 0xfff4dd, alpha: 0.78, width: 4, cap: "round" });
+        }
+      }
+
+      function tick() {
+        const now = Date.now();
+        rays.rotation = (now % 60000) / 60000 * Math.PI * 2;
+        drawSteam(now / 1000);
+      }
+
+      layout();
+      tick();
+      app.renderer.on("resize", layout);
+      app.ticker.add(tick);
+
+      return () => {
+        app.renderer.off("resize", layout);
+        app.ticker.remove(tick);
+      };
+    },
+  };
+}

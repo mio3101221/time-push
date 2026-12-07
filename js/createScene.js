@@ -1,6 +1,6 @@
-import { Application, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Application, Container, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 
-export async function createScene(stage) {
+export async function createScene() {
   const brushFonts = await document.fonts.load('400 32px "Yuji Boku"');
   if (brushFonts.length === 0) {
     throw new Error("The Yuji Boku web font could not be loaded.");
@@ -22,9 +22,27 @@ export async function createScene(stage) {
       fontWeight: "400",
     },
   });
-  stage.mount(app);
   title.anchor.set(0.5);
   app.stage.addChild(title);
+
+  let stageRoot;
+  let cleanup;
+  function show(stage) {
+    cleanup?.();
+    if (stageRoot) {
+      app.stage.removeChild(stageRoot);
+      stageRoot.destroy({ children: true });
+    }
+
+    stageRoot = new Container();
+    app.stage.addChildAt(stageRoot, 0);
+    title.visible = stage.showGlobalTitle !== false;
+    cleanup = stage.mount({
+      stage: stageRoot,
+      renderer: app.renderer,
+      ticker: app.ticker,
+    });
+  }
 
   function layoutTitle() {
     title.position.set(app.renderer.width / 2, 34);
@@ -33,4 +51,5 @@ export async function createScene(stage) {
   layoutTitle();
   app.renderer.on("resize", layoutTitle);
   document.body.appendChild(app.canvas);
+  return { show };
 }
