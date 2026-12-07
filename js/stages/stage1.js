@@ -5,16 +5,20 @@ const warmColor = 0xff873d;
 
 function createTarget(previousTarget) {
   if (previousTarget === undefined) {
-    return Math.floor(Math.random() * 10) + 1;
+    return Math.floor(Math.random() * 5) + 1;
   }
 
-  const choice = Math.floor(Math.random() * 9) + 1;
+  const choice = Math.floor(Math.random() * 4) + 1;
   return choice >= previousTarget ? choice + 1 : choice;
 }
 
 function getRemark(difference) {
-  if (Math.abs(difference) <= 0.1) {
-    return "でかした！";
+  const absoluteDifference = Math.abs(difference);
+  if (absoluteDifference <= 0.3) {
+    return "あっぱれ！草履取りの頭としよう";
+  }
+  if (absoluteDifference <= 1) {
+    return "なかなかやるではないか";
   }
   return difference < 0 ? "冷たいわ！" : "さては尻に敷いておったな！";
 }
@@ -23,6 +27,7 @@ function createGame() {
   let targetSeconds = createTarget();
   let phase = "ready";
   let startedAt;
+  let presentationStartedAt;
   let elapsedSeconds = 0;
   let remark = "";
   const listeners = new Set();
@@ -31,12 +36,20 @@ function createGame() {
     const elapsed = phase === "warming"
       ? (Date.now() - startedAt) / 1000
       : elapsedSeconds;
+    const presentationProgress = phase === "presenting"
+      ? Math.min((Date.now() - presentationStartedAt) / 900, 1)
+      : phase === "result"
+        ? 1
+        : 0;
 
     return {
       phase,
       targetSeconds,
       elapsedSeconds: elapsed,
-      difference: phase === "result" ? elapsedSeconds - targetSeconds : 0,
+      difference: phase === "presenting" || phase === "result"
+        ? elapsedSeconds - targetSeconds
+        : 0,
+      presentationProgress,
       remark,
     };
   }
@@ -46,32 +59,54 @@ function createGame() {
     listeners.forEach((listener) => listener(snapshot));
   }
 
+  function start() {
+    if (phase !== "ready") {
+      return false;
+    }
+
+    startedAt = Date.now();
+    phase = "warming";
+    notify();
+    return true;
+  }
+
+  function stop() {
+    if (phase !== "warming") {
+      return false;
+    }
+
+    const stoppedAt = Date.now();
+    elapsedSeconds = (stoppedAt - startedAt) / 1000;
+    presentationStartedAt = stoppedAt;
+    phase = "presenting";
+    remark = getRemark(elapsedSeconds - targetSeconds);
+    notify();
+    return true;
+  }
+
+  function completePresentation() {
+    if (phase !== "presenting" || getSnapshot().presentationProgress < 1) {
+      return false;
+    }
+
+    phase = "result";
+    notify();
+    return true;
+  }
+
   function reset() {
+    if (phase !== "result") {
+      return false;
+    }
+
     targetSeconds = createTarget(targetSeconds);
     phase = "ready";
     startedAt = undefined;
+    presentationStartedAt = undefined;
     elapsedSeconds = 0;
     remark = "";
     notify();
-  }
-
-  function activate() {
-    if (phase === "ready") {
-      startedAt = Date.now();
-      phase = "warming";
-      notify();
-      return;
-    }
-
-    if (phase === "warming") {
-      elapsedSeconds = (Date.now() - startedAt) / 1000;
-      phase = "result";
-      remark = getRemark(elapsedSeconds - targetSeconds);
-      notify();
-      return;
-    }
-
-    reset();
+    return true;
   }
 
   function subscribe(listener) {
@@ -80,7 +115,10 @@ function createGame() {
   }
 
   return {
-    activate,
+    start,
+    stop,
+    completePresentation,
+    reset,
     getSnapshot,
     subscribe,
   };
@@ -285,20 +323,19 @@ function createShogun() {
 function createServant() {
   const figure = new Container();
   const robeColor = 0x27344b;
+  const lowerBody = new Container();
 
-  addPolygon(figure, [
+  addPolygon(lowerBody, [
     [-5, -24], [10, -23], [21, -5], [14, 0], [-9, 0], [-17, -12],
   ], robeColor);
-  addPolygon(figure, [
+  addPolygon(lowerBody, [
     [-7, -28], [-18, -22], [-36, -16], [-44, -9], [-38, -3],
     [-22, -8], [-3, -13], [9, -20],
   ], robeColor);
-  addPolygon(figure, [
+  const torso = createPolygon([
     [-13, -56], [11, -56], [22, -24], [14, -12], [-18, -12], [-25, -31],
   ], robeColor);
-  addPolygon(figure, [
-    [-13, -48], [-23, -45], [-39, -33], [-34, -27], [-18, -36], [-5, -38],
-  ], robeColor);
+  const arms = new Graphics();
   const head = new Graphics()
     .ellipse(-5, -66, 10, 12)
     .fill(robeColor)
@@ -313,8 +350,32 @@ function createServant() {
     .rect(-15, -30, 30, 5)
     .fill(0x56647b);
 
-  figure.addChild(head, collar, obi);
-  return figure;
+  function setOfferProgress(progress) {
+    const upperReach = -8 - 45 * progress;
+    const lowerReach = -8 - 45 * progress;
+    arms.clear();
+    [
+      [
+        [-12, -50], [-20, -47], [upperReach - 7, -44 - progress * 4],
+        [upperReach, -38 - progress * 4], [-16, -39], [-5, -38],
+      ],
+      [
+        [-8, -43], [-17, -39], [lowerReach - 4, -35 - progress * 7],
+        [lowerReach + 4, -28 - progress * 7], [-7, -31], [3, -34],
+      ],
+    ].forEach((points) => {
+      arms.moveTo(points[0][0], points[0][1]);
+      points.slice(1).forEach(([x, y]) => arms.lineTo(x, y));
+      arms.closePath().fill(robeColor);
+    });
+  }
+
+  figure.addChild(lowerBody, torso, arms, head, collar, obi);
+  setOfferProgress(0);
+  return {
+    container: figure,
+    setOfferProgress,
+  };
 }
 
 function createStageText(style) {
@@ -329,7 +390,8 @@ export function createStage1() {
       const scenery = new Container();
       const snowfall = new Container();
       const shogun = createShogun();
-      const servant = createServant();
+      const servantVisual = createServant();
+      const servant = servantVisual.container;
       const speechBubble = new Graphics();
       const prompt = createStageText({
         fill: 0x302a29,
@@ -364,10 +426,37 @@ export function createStage1() {
         fontWeight: "700",
       });
       const flakes = [];
+      let layoutMetrics;
+      let activePointerId = null;
+      let spaceHeld = false;
+      let spaceStartedWarming = false;
 
       button.eventMode = "static";
       button.cursor = "pointer";
-      button.on("pointertap", () => game.activate());
+      button.on("pointerdown", (event) => {
+        const phase = game.getSnapshot().phase;
+        if (phase === "ready") {
+          if (game.start()) {
+            activePointerId = event.pointerId;
+          }
+        } else if (phase === "result") {
+          game.reset();
+        }
+      });
+
+      function releasePointer(event) {
+        if (activePointerId === null || event.pointerId !== activePointerId) {
+          return;
+        }
+
+        activePointerId = null;
+        game.stop();
+      }
+
+      button.on("pointerup", releasePointer);
+      button.on("pointerupoutside", releasePointer);
+      button.on("pointerout", releasePointer);
+      button.on("pointercancel", releasePointer);
 
       for (let index = 0; index < 30; index += 1) {
         const dot = new Graphics()
@@ -400,6 +489,56 @@ export function createStage1() {
         buttonLabel,
       );
 
+      function updateScene(snapshot) {
+        if (!layoutMetrics) {
+          return;
+        }
+
+        const {
+          width,
+          height,
+          houseWidth,
+          characterScale,
+          platformY,
+        } = layoutMetrics;
+        const isReady = snapshot.phase === "ready";
+        const isPresenting = snapshot.phase === "presenting" || snapshot.phase === "result";
+        const progress = snapshot.phase === "presenting"
+          ? snapshot.presentationProgress
+          : isPresenting
+            ? 1
+            : 0;
+        const easedProgress = progress * progress * (3 - 2 * progress);
+        const startX = width * 0.82;
+        const startY = height * 0.78;
+        const finalX = width * 0.52;
+        const finalY = platformY + height * 0.075;
+        const servantX = startX + (finalX - startX) * easedProgress;
+        const servantY = startY + (finalY - startY) * easedProgress;
+
+        servant.position.set(servantX, servantY);
+        servantVisual.setOfferProgress(easedProgress);
+
+        let sandalScale;
+        let sandalX;
+        let sandalY;
+        if (isReady) {
+          sandalScale = characterScale * 0.6;
+          sandalX = houseWidth * 0.88;
+          sandalY = platformY - 89 * sandalScale;
+        } else {
+          sandalScale = characterScale * 0.25;
+          const chestX = servantX - 5 * characterScale;
+          const chestY = servantY - 43 * characterScale;
+          const offeredX = servantX - 50 * characterScale;
+          const offeredY = servantY - 42 * characterScale;
+          sandalX = chestX + (offeredX - chestX) * easedProgress;
+          sandalY = chestY + (offeredY - chestY) * easedProgress;
+        }
+        sandal.container.position.set(sandalX, sandalY);
+        sandal.container.scale.set(sandalScale);
+      }
+
       function layout() {
         const { width, height } = app.renderer;
         const centerX = width / 2;
@@ -410,6 +549,7 @@ export function createStage1() {
         const bubbleX = width * 0.60;
         const bubbleY = height * 0.31;
         const platformY = height * 0.66;
+        layoutMetrics = { width, height, houseWidth, characterScale, platformY };
 
         sandalTray.clear()
           .roundRect(houseWidth * 0.78, platformY - 5, houseWidth * 0.20, 8, 2)
@@ -418,11 +558,7 @@ export function createStage1() {
         sandalTray.position.set(0, 0);
         shogun.position.set(width * 0.18, platformY);
         shogun.scale.set(characterScale);
-        servant.position.set(width * 0.82, height * 0.78);
         servant.scale.set(characterScale * 0.9);
-        const sandalScale = characterScale * 0.6;
-        sandal.container.position.set(houseWidth * 0.88, platformY - 89 * sandalScale);
-        sandal.container.scale.set(sandalScale);
 
         const tailStartX = -bubbleWidth / 2 + 26;
         const tailEndX = -bubbleWidth / 2 + 48;
@@ -466,23 +602,25 @@ export function createStage1() {
             flake.yRatio * height,
           );
         });
+        updateScene(game.getSnapshot());
       }
 
       function drawState(snapshot) {
         const isReady = snapshot.phase === "ready";
         const isWarming = snapshot.phase === "warming";
+        const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
 
-        prompt.text = isReady
-          ? `${snapshot.targetSeconds}秒、温めて参れ`
-          : "頃合いを見て参れ";
-        speechBubble.visible = !isResult;
-        prompt.visible = !isResult;
+        prompt.text = isReady ? `${snapshot.targetSeconds}秒、温めて参れ` : "頃合いを見て参れ";
+        speechBubble.visible = isReady || isWarming;
+        prompt.visible = isReady || isWarming;
         buttonLabel.text = isReady
-          ? "温め始める"
+          ? "押し続けて温める"
           : isWarming
-            ? "草履を取り出す"
-            : "もう一度";
+            ? "離して取り出す"
+            : isPresenting
+              ? "差し出し中…"
+              : "もう一度";
 
         resultPanel.visible = isResult;
         resultTimes.visible = isResult;
@@ -491,16 +629,15 @@ export function createStage1() {
         if (isResult) {
           const sign = snapshot.difference < 0 ? "-" : "+";
           resultTimes.text =
-            `目標 ${snapshot.targetSeconds.toFixed(3)}秒　実際 ${snapshot.elapsedSeconds.toFixed(3)}秒`;
+            `目標 ${snapshot.targetSeconds.toFixed(2)}秒　実際 ${snapshot.elapsedSeconds.toFixed(2)}秒`;
           resultDifference.text =
-            `差 ${sign}${Math.abs(snapshot.difference).toFixed(3)}秒`;
+            `差 ${sign}${Math.abs(snapshot.difference).toFixed(2)}秒`;
           remark.text = snapshot.remark;
         }
 
-        const warmth = isReady
-          ? 0
-          : Math.min(snapshot.elapsedSeconds / snapshot.targetSeconds, 1);
+        const warmth = isReady ? 0 : Math.min(snapshot.elapsedSeconds / snapshot.targetSeconds, 1);
         sandal.setHeat(warmth);
+        updateScene(snapshot);
         button.clear()
           .roundRect(-132, -25, 264, 50, 25)
           .fill(0xffd791)
@@ -522,6 +659,11 @@ export function createStage1() {
         const snapshot = game.getSnapshot();
         if (snapshot.phase === "warming") {
           sandal.setHeat(Math.min(snapshot.elapsedSeconds / snapshot.targetSeconds, 1));
+        } else if (snapshot.phase === "presenting") {
+          updateScene(snapshot);
+          if (snapshot.presentationProgress >= 1) {
+            game.completePresentation();
+          }
         }
       });
 
@@ -530,8 +672,38 @@ export function createStage1() {
           return;
         }
         event.preventDefault();
-        if (!event.repeat) {
-          game.activate();
+        if (event.repeat || spaceHeld) {
+          return;
+        }
+
+        spaceHeld = true;
+        const phase = game.getSnapshot().phase;
+        if (phase === "ready") {
+          spaceStartedWarming = game.start();
+        } else if (phase === "result") {
+          game.reset();
+        }
+      });
+
+      document.addEventListener("keyup", (event) => {
+        if (event.code !== "Space") {
+          return;
+        }
+        event.preventDefault();
+        spaceHeld = false;
+        if (spaceStartedWarming) {
+          spaceStartedWarming = false;
+          game.stop();
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        const releaseWarming = spaceStartedWarming || activePointerId !== null;
+        spaceHeld = false;
+        spaceStartedWarming = false;
+        activePointerId = null;
+        if (releaseWarming) {
+          game.stop();
         }
       });
     },

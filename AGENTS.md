@@ -17,6 +17,7 @@
 - `js/stages/stage1.js` はステージ1「将軍の草履」のルール、入力、描画を担当する
 - ステージを追加するときは `js/stages/stageN.js` を作り、`js/stages/index.js` に登録する
 - 読み込みのパスは相対で書く（「/」で始めない）
+- 作業を始める前に、必ず spec.md を読み、今の実装と食い違っている点を確かめる
 
 ## Git の進め方
 - Gitflow に従う。main と develop に直接コミットしない
