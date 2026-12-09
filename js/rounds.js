@@ -65,7 +65,7 @@ function createRoundIntro(round, index, onComplete) {
 
       layout();
       app.renderer.on("resize", layout);
-      const timeout = setTimeout(onComplete, 2000);
+      const timeout = setTimeout(onComplete, 1000);
       return () => {
         clearTimeout(timeout);
         app.renderer.off("resize", layout);

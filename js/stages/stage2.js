@@ -11,12 +11,14 @@ function createTarget(previousTarget) {
 function getRemark(difference) {
   const absoluteDifference = Math.abs(difference);
   if (absoluteDifference <= 0.3) {
-    return "こんがり食べごろ！";
+    return "完璧や！うちで働かへん？";
   }
   if (absoluteDifference <= 1) {
-    return "美味しくできた";
+    return "まあ悪ないで。食べれる食べれる";
   }
-  return difference < 0 ? "じゃっかん生焼けやね" : "焦げ焦げやんけ！";
+  return difference < 0
+    ? "生焼けや〜ん。お腹こわすで！"
+    : "焦げ焦げやんけ！煙出とるがな！";
 }
 
 function createGame() {
@@ -456,7 +458,9 @@ export function createStage2({
         const isWarming = snapshot.phase === "warming";
         const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
-        prompt.text = `ひっくり返したら${snapshot.targetSeconds}秒焼きや〜`;
+        prompt.text = isReady
+          ? `ひっくり返したら${snapshot.targetSeconds}秒焼きや〜`
+          : "じっくり焼いてや〜";
         bubble.visible = isReady || isWarming;
         prompt.visible = bubble.visible;
         buttonLabel.text = isReady
@@ -488,7 +492,9 @@ export function createStage2({
         };
         const split = isResult && !onResult && onHome;
         const compactWidth = Math.min(144, (width - 36) / 2);
-        const buttonWidth = isResult && !split ? Math.min(264, width - 32) : compactWidth;
+        const buttonWidth = isResult && split
+          ? compactWidth
+          : Math.min(264, width - 32);
         const offset = split ? compactWidth / 2 + 8 : 0;
         button.position.set(width / 2 - offset, height - 38);
         buttonLabel.position.copyFrom(button.position);
