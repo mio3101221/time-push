@@ -1,11 +1,12 @@
 import { createScene } from "./createScene.js";
-import { createStage } from "./stages/index.js";
 import { createHomeScreen } from "./homeScreen.js";
+import { createRoundFlow } from "./rounds.js";
 
 const scene = await createScene();
+const rounds = createRoundFlow(scene, showHome);
 
 function showHome() {
-  scene.show(createHomeScreen(() => scene.show(createStage(1, showHome))));
+  scene.show(createHomeScreen(rounds.start));
 }
 
 showHome();

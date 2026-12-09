@@ -382,7 +382,7 @@ function createStageText(style) {
   return createText("", style);
 }
 
-export function createStage1({ onHome } = {}) {
+export function createStage1({ onHome, onResult, resultActionLabel = "もう一度" } = {}) {
   const game = createGame();
 
   return {
@@ -437,6 +437,21 @@ export function createStage1({ onHome } = {}) {
       let activePointerId = null;
       let spaceHeld = false;
       let spaceStartedWarming = false;
+      let resultSubmitted = false;
+
+      function handleResultAction() {
+        if (game.getSnapshot().phase !== "result") {
+          return;
+        }
+        if (onResult) {
+          if (!resultSubmitted) {
+            resultSubmitted = true;
+            onResult(game.getSnapshot());
+          }
+          return;
+        }
+        game.reset();
+      }
 
       button.eventMode = "static";
       button.cursor = "pointer";
@@ -447,13 +462,13 @@ export function createStage1({ onHome } = {}) {
             activePointerId = event.pointerId;
           }
         } else if (phase === "result") {
-          game.reset();
+          handleResultAction();
         }
       });
       homeButton.eventMode = "static";
       homeButton.cursor = "pointer";
       homeButton.on("pointerdown", () => {
-        if (game.getSnapshot().phase === "result") {
+        if (!onResult && game.getSnapshot().phase === "result") {
           onHome?.();
         }
       });
@@ -638,9 +653,11 @@ export function createStage1({ onHome } = {}) {
             ? "離して取り出す"
             : isPresenting
               ? "差し出し中…"
-              : "もう一度";
-        homeButton.visible = isResult;
-        homeButtonLabel.visible = isResult;
+              : onResult
+                ? resultActionLabel
+                : "もう一度";
+        homeButton.visible = isResult && !onResult && Boolean(onHome);
+        homeButtonLabel.visible = homeButton.visible;
 
         resultPanel.visible = isResult;
         resultTimes.visible = isResult;
@@ -660,8 +677,14 @@ export function createStage1({ onHome } = {}) {
         updateScene(snapshot);
         const { width } = layoutMetrics ?? { width: app.renderer.width };
         const resultButtonWidth = Math.min(144, (width - 36) / 2);
-        const buttonWidth = isResult ? resultButtonWidth : 264;
-        const buttonOffset = isResult ? resultButtonWidth / 2 + 8 : 0;
+        const buttonWidth = isResult
+          ? onResult || !onHome
+            ? Math.min(264, width - 32)
+            : resultButtonWidth
+          : 264;
+        const buttonOffset = isResult && !onResult && onHome
+          ? resultButtonWidth / 2 + 8
+          : 0;
         button.position.x = app.renderer.width / 2 - buttonOffset;
         buttonLabel.position.copyFrom(button.position);
         homeButton.position.x = app.renderer.width / 2 + buttonOffset;
@@ -715,7 +738,7 @@ export function createStage1({ onHome } = {}) {
         if (phase === "ready") {
           spaceStartedWarming = game.start();
         } else if (phase === "result") {
-          game.reset();
+          handleResultAction();
         }
       };
 
