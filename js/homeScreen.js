@@ -32,17 +32,20 @@ function drawShogun(container) {
   );
 }
 
-function drawPancakes(container) {
+function drawOkonomiyaki(container) {
   container.addChild(
     new Graphics()
-      .ellipse(0, 0, 78, 20).fill(0xffebc3)
-      .ellipse(0, -14, 66, 17).fill(0xd98b43)
-      .ellipse(0, -25, 62, 16).fill(0xf2bd69)
-      .ellipse(0, -39, 57, 16).fill(0xd98b43)
-      .ellipse(0, -51, 53, 16).fill(0xf7ca78)
-      .ellipse(0, -55, 17, 7).fill(0xffe6a3)
-      .roundRect(-4, -70, 8, 14, 3).fill(0xf0a949)
-      .circle(0, -72, 5).fill(0xffedb5),
+      .ellipse(0, 0, 80, 21).fill(0xffebc3)
+      .ellipse(0, -12, 69, 20).fill(0x75402d)
+      .ellipse(0, -17, 65, 18).fill(0xc87b42)
+      .ellipse(0, -23, 61, 16).fill(0xe8a95f)
+      .moveTo(-46, -24).bezierCurveTo(-20, -32, 16, -14, 48, -27)
+      .stroke({ color: 0x73352d, width: 5, cap: "round" })
+      .moveTo(-40, -18).bezierCurveTo(-12, -9, 15, -29, 42, -16)
+      .stroke({ color: 0xf3e3bb, width: 3, cap: "round" })
+      .circle(-20, -22, 3).fill(0x53704a)
+      .circle(5, -12, 3).fill(0x53704a)
+      .circle(29, -26, 3).fill(0x53704a),
   );
 }
 
@@ -53,7 +56,7 @@ export function createHomeScreen(onStart) {
       const background = new Graphics();
       const rays = new Graphics();
       const shogun = new Container();
-      const pancakes = new Container();
+      const okonomiyaki = new Container();
       const steam = new Graphics();
       const title = new Text({
         text: "あたた名人",
@@ -76,14 +79,14 @@ export function createHomeScreen(onStart) {
       });
 
       drawShogun(shogun);
-      drawPancakes(pancakes);
+      drawOkonomiyaki(okonomiyaki);
       title.anchor.set(0.5);
       buttonLabel.anchor.set(0.5);
       button.eventMode = "static";
       button.cursor = "pointer";
       button.on("pointertap", onStart);
 
-      app.stage.addChild(background, rays, shogun, pancakes, steam, title, button, buttonLabel);
+      app.stage.addChild(background, rays, shogun, okonomiyaki, steam, title, button, buttonLabel);
 
       function layout() {
         const { width, height } = app.renderer;
@@ -117,9 +120,9 @@ export function createHomeScreen(onStart) {
         const scale = Math.min(1, width / 390, height / 570);
         shogun.scale.set(scale);
         shogun.position.set(width * 0.32, height * 0.56);
-        pancakes.scale.set(scale);
-        pancakes.position.set(width * 0.70, height * 0.57);
-        steam.position.copyFrom(pancakes.position);
+        okonomiyaki.scale.set(scale);
+        okonomiyaki.position.set(width * 0.70, height * 0.57);
+        steam.position.copyFrom(okonomiyaki.position);
         steam.scale.set(scale);
 
         title.style.fontSize = Math.min(72, width * 0.17);
@@ -139,8 +142,8 @@ export function createHomeScreen(onStart) {
           const sway = Math.sin(time * 1.7 + index * 1.4) * 7;
           const x = (index - 1) * 19;
           steam
-            .moveTo(x, -81)
-            .bezierCurveTo(x - 9 + sway, -96, x + 10 - sway, -108, x + sway, -123)
+            .moveTo(x, -40)
+            .bezierCurveTo(x - 9 + sway, -55, x + 10 - sway, -72, x + sway, -87)
             .stroke({ color: 0xfff4dd, alpha: 0.78, width: 4, cap: "round" });
         }
       }

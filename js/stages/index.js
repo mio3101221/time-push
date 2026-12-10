@@ -1,13 +1,28 @@
 import { createStage1 } from "./stage1.js";
+import { createStage2 } from "./stage2.js";
 
-const stageFactories = new Map([
-  [1, createStage1],
-]);
+const stageDefinitions = [
+  { number: 1, name: "将軍の草履", roundTitle: "草履あたため", create: createStage1 },
+  { number: 2, name: "お好み焼き", roundTitle: "お好み焼き", create: createStage2 },
+];
 
-export function createStage(stageNumber, onHome) {
+const stageFactories = new Map(stageDefinitions.map((definition) => [
+  definition.number,
+  definition.create,
+]));
+
+export function createStage(stageNumber, options) {
   const factory = stageFactories.get(stageNumber);
   if (!factory) {
     throw new RangeError(`Unknown stage: ${stageNumber}`);
   }
-  return factory({ onHome });
+  return factory(options);
+}
+
+export function getStages() {
+  return stageDefinitions.map(({ number, name, roundTitle }) => ({
+    number,
+    name,
+    roundTitle,
+  }));
 }
