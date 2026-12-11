@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
-import { fitTextToWidth } from "../fitText.js";
+import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
 function createTarget(previousTarget) {
   if (previousTarget === undefined) {
@@ -331,12 +331,17 @@ export function createStage2({
       const scenery = new Graphics();
       const waitress = createWaitress();
       const bubble = new Graphics();
-      const prompt = createText("", {
+      const prompt = new Container();
+      const promptStyle = {
         fill: textConfig.prompt.color,
         fontFamily: textConfig.prompt.fontFamily,
         fontSize: textConfig.prompt.fontSize,
         fontWeight: textConfig.prompt.fontWeight,
-      });
+      };
+      const promptPrefix = createText("", { ...promptStyle });
+      const promptSeconds = createText("", { ...promptStyle });
+      const promptSuffix = createText("", { ...promptStyle });
+      prompt.addChild(promptPrefix, promptSeconds, promptSuffix);
       const food = createOkonomiyaki();
       const steam = new Graphics();
       const hand = createHandAndSpatula();
@@ -455,18 +460,22 @@ export function createStage2({
         const scale = Math.min(1, width / 420, height / 620);
         waitress.scale.set(scale);
         waitress.position.set(width * 0.13, height * 0.55);
-        const bubbleWidth = Math.min(250, width * 0.62);
+        const bubbleWidth = Math.min(
+          width - 26,
+          width * textConfig.prompt.bubbleWidthRatio,
+          textConfig.prompt.bubbleMaxWidth,
+        );
         promptMaxWidth = bubbleWidth - textConfig.prompt.textInsetX;
+        const bubbleHeight = textConfig.prompt.bubbleHeight;
+        const tailY = bubbleHeight / 2 - 2;
         bubble.clear()
-          .roundRect(-bubbleWidth / 2, -24, bubbleWidth, 48, 12)
+          .roundRect(-bubbleWidth / 2, -bubbleHeight / 2, bubbleWidth, bubbleHeight, 12)
           .fill(0xf2e4c9)
-          .stroke({ color: 0x987b5a, width: 2 })
-          .moveTo(-bubbleWidth / 2 + 25, 22)
-          .lineTo(-bubbleWidth / 2 + 10, 36)
-          .lineTo(-bubbleWidth / 2 + 48, 22)
+          .moveTo(-bubbleWidth / 2 + 25, tailY)
+          .lineTo(-bubbleWidth / 2 + 10, tailY + 14)
+          .lineTo(-bubbleWidth / 2 + 48, tailY)
           .closePath()
-          .fill(0xf2e4c9)
-          .stroke({ color: 0x987b5a, width: 2 });
+          .fill(0xf2e4c9);
         bubble.position.set(
           width * textConfig.prompt.xRatio,
           height * textConfig.prompt.yRatio,
@@ -476,7 +485,6 @@ export function createStage2({
           textConfig.prompt.maxFontSize,
           width * textConfig.prompt.widthRatio,
         );
-        prompt.style.fontSize = promptFontSize;
         food.container.position.set(width * 0.54, height * 0.64);
         baseFoodScale.x = scale;
         baseFoodScale.y = scale;
@@ -616,10 +624,14 @@ export function createStage2({
         const isWarming = snapshot.phase === "warming";
         const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
-        prompt.text = isReady
-          ? `ひっくり返したら${snapshot.targetSeconds}秒焼きや〜`
-          : "じっくり焼いてや〜";
-        fitTextToWidth(prompt, promptMaxWidth, promptFontSize);
+        promptPrefix.text = isReady ? "ひっくり返したら" : "";
+        promptSeconds.text = isReady ? `${snapshot.targetSeconds}秒` : "";
+        promptSuffix.text = isReady ? "焼きや〜" : "じっくり焼いてや〜";
+        fitInlineTextToWidth([
+          { text: promptPrefix, fontSize: promptFontSize },
+          { text: promptSeconds, fontSize: promptFontSize * 1.8 },
+          { text: promptSuffix, fontSize: promptFontSize },
+        ], promptMaxWidth, textConfig.prompt.secondsGap);
         bubble.visible = isReady || isWarming;
         prompt.visible = bubble.visible;
         buttonLabel.text = isReady

@@ -42,9 +42,13 @@ export const TEXT_CONFIG = {
       maxFontSize: 19, // ステージ1のお題・操作案内の最大文字サイズ
       widthRatio: 0.048, // ステージ1のお題・操作案内の幅に応じた文字サイズ
       textInsetX: 32, // ステージ1の吹き出し内側に残す文字の左右の余白
+      secondsGap: 8, // ステージ1のお題で秒数と前後の文字の間隔
       fontWeight: "700",
       xRatio: 0.60, // ステージ1のお題の吹き出しと文字の横位置
       yRatio: 0.31, // ステージ1のお題の吹き出しと文字の縦位置
+      bubbleWidthRatio: 0.72, // ステージ1のお題の吹き出し幅の画面比
+      bubbleMaxWidth: 310, // ステージ1のお題の吹き出しの最大幅
+      bubbleHeight: 64, // ステージ1のお題の吹き出しの高さ
     },
     resultTimes: {
       color: 0xe7ebf2, // ステージ1結果画面の目標・実際の時間の文字色
@@ -107,9 +111,13 @@ export const TEXT_CONFIG = {
       maxFontSize: 16, // ステージ2のお題・操作案内の最大文字サイズ
       widthRatio: 0.042, // ステージ2のお題・操作案内の幅に応じた文字サイズ
       textInsetX: 32, // ステージ2の吹き出し内側に残す文字の左右の余白
+      secondsGap: 8, // ステージ2のお題で秒数と前後の文字の間隔
       fontWeight: "700",
       xRatio: 0.42, // ステージ2のお題の吹き出しと文字の横位置
       yRatio: 0.29, // ステージ2のお題の吹き出しと文字の縦位置
+      bubbleWidthRatio: 0.72, // ステージ2のお題の吹き出し幅の画面比
+      bubbleMaxWidth: 310, // ステージ2のお題の吹き出しの最大幅
+      bubbleHeight: 64, // ステージ2のお題の吹き出しの高さ
     },
     resultTimes: {
       color: 0xe7ebf2, // ステージ2結果画面の目標・実際の時間の文字色
@@ -172,9 +180,13 @@ export const TEXT_CONFIG = {
       maxFontSize: 17, // ステージ3のお題・操作案内の最大文字サイズ
       widthRatio: 0.043, // ステージ3のお題・操作案内の幅に応じた文字サイズ
       textInsetX: 32, // ステージ3の吹き出し内側に残す文字の左右の余白
+      secondsGap: 8, // ステージ3のお題で秒数と前後の文字の間隔
       fontWeight: "700",
       xRatio: 0.46, // ステージ3のお題の吹き出しと文字の横位置
       yRatio: 0.30, // ステージ3のお題の吹き出しと文字の縦位置
+      bubbleWidthRatio: 0.72, // ステージ3のお題の吹き出し幅の画面比
+      bubbleMaxWidth: 310, // ステージ3のお題の吹き出しの最大幅
+      bubbleHeight: 64, // ステージ3のお題の吹き出しの高さ
     },
     resultTimes: {
       color: 0xe7ebf2, // ステージ3結果画面の目標・実際の時間の文字色

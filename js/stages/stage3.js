@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
-import { fitTextToWidth } from "../fitText.js";
+import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
 const presentationDuration = 900;
 
@@ -329,12 +329,17 @@ export function createStage3({
       const sleepyChick = createHatchling(true);
       const grownChicken = createAdultChicken();
       const bubble = new Graphics();
-      const prompt = createText("", {
+      const prompt = new Container();
+      const promptStyle = {
         fill: textConfig.prompt.color,
         fontFamily: textConfig.prompt.fontFamily,
         fontSize: textConfig.prompt.fontSize,
         fontWeight: textConfig.prompt.fontWeight,
-      });
+      };
+      const promptPrefix = createText("", { ...promptStyle });
+      const promptSeconds = createText("", { ...promptStyle });
+      const promptSuffix = createText("", { ...promptStyle });
+      prompt.addChild(promptPrefix, promptSeconds, promptSuffix);
       const resultPanel = new Graphics();
       const resultTimes = createText("", {
         fill: textConfig.resultTimes.color,
@@ -467,18 +472,22 @@ export function createStage3({
         grownChicken.scale.set(scale * 0.92);
         grownChicken.position.set(width * 0.53, height * 0.78);
 
-        const bubbleWidth = Math.min(width - 26, width * 0.62, 270);
+        const bubbleWidth = Math.min(
+          width - 26,
+          width * textConfig.prompt.bubbleWidthRatio,
+          textConfig.prompt.bubbleMaxWidth,
+        );
         promptMaxWidth = bubbleWidth - textConfig.prompt.textInsetX;
+        const bubbleHeight = textConfig.prompt.bubbleHeight;
+        const tailY = bubbleHeight / 2 - 2;
         bubble.clear()
-          .roundRect(-bubbleWidth / 2, -25, bubbleWidth, 50, 12)
+          .roundRect(-bubbleWidth / 2, -bubbleHeight / 2, bubbleWidth, bubbleHeight, 12)
           .fill(0xf2e5cb)
-          .stroke({ color: 0x977d5b, width: 2 })
-          .moveTo(-bubbleWidth / 2 + 28, 22)
-          .lineTo(-bubbleWidth / 2 + 12, 38)
-          .lineTo(-bubbleWidth / 2 + 50, 22)
+          .moveTo(-bubbleWidth / 2 + 28, tailY)
+          .lineTo(-bubbleWidth / 2 + 12, tailY + 16)
+          .lineTo(-bubbleWidth / 2 + 50, tailY)
           .closePath()
-          .fill(0xf2e5cb)
-          .stroke({ color: 0x977d5b, width: 2 });
+          .fill(0xf2e5cb);
         bubble.position.set(
           width * textConfig.prompt.xRatio,
           height * textConfig.prompt.yRatio,
@@ -488,7 +497,6 @@ export function createStage3({
           textConfig.prompt.maxFontSize,
           width * textConfig.prompt.widthRatio,
         );
-        prompt.style.fontSize = promptFontSize;
 
         const resultPanelWidth = Math.min(width - 20, 400);
         const resultPanelHeight = textConfig.resultPanel.height;
@@ -604,10 +612,16 @@ export function createStage3({
         const isWarming = snapshot.phase === "warming";
         const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
-        prompt.text = isReady
-          ? `${snapshot.targetSeconds}秒あたためたら、かえるでな`
+        promptPrefix.text = "";
+        promptSeconds.text = isReady ? `${snapshot.targetSeconds}秒` : "";
+        promptSuffix.text = isReady
+          ? "あたためたら、かえるでな"
           : "もうすぐ生まれるかのう…";
-        fitTextToWidth(prompt, promptMaxWidth, promptFontSize);
+        fitInlineTextToWidth([
+          { text: promptPrefix, fontSize: promptFontSize },
+          { text: promptSeconds, fontSize: promptFontSize * 1.8 },
+          { text: promptSuffix, fontSize: promptFontSize },
+        ], promptMaxWidth, textConfig.prompt.secondsGap);
         bubble.visible = isReady || isWarming;
         prompt.visible = bubble.visible;
         buttonLabel.text = isReady

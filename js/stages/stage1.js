@@ -1,6 +1,6 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
-import { fitTextToWidth } from "../fitText.js";
+import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
 function createTarget(previousTarget) {
   if (previousTarget === undefined) {
@@ -424,12 +424,17 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
       const servantVisual = createServant();
       const servant = servantVisual.container;
       const speechBubble = new Graphics();
-      const prompt = createStageText({
+      const prompt = new Container();
+      const promptStyle = {
         fill: textConfig.prompt.color,
         fontFamily: textConfig.prompt.fontFamily,
         fontSize: textConfig.prompt.fontSize,
         fontWeight: textConfig.prompt.fontWeight,
-      });
+      };
+      const promptPrefix = createStageText({ ...promptStyle });
+      const promptSeconds = createStageText({ ...promptStyle });
+      const promptSuffix = createStageText({ ...promptStyle });
+      prompt.addChild(promptPrefix, promptSeconds, promptSuffix);
       const resultTimes = createStageText({
         fill: textConfig.resultTimes.color,
         fontFamily: textConfig.resultTimes.fontFamily,
@@ -612,8 +617,12 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
         const centerX = width / 2;
         const houseWidth = drawScenery(scenery, width, height);
         const characterScale = Math.min(1, width / 420, height / 410);
-        const bubbleWidth = Math.min(width - 28, width * 0.62, 260);
-        const bubbleHeight = 48;
+        const bubbleWidth = Math.min(
+          width - 28,
+          width * textConfig.prompt.bubbleWidthRatio,
+          textConfig.prompt.bubbleMaxWidth,
+        );
+        const bubbleHeight = textConfig.prompt.bubbleHeight;
         const bubbleX = width * textConfig.prompt.xRatio;
         const bubbleY = height * textConfig.prompt.yRatio;
         promptMaxWidth = bubbleWidth - textConfig.prompt.textInsetX;
@@ -636,18 +645,13 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
         const tailTipY = bubbleHeight / 2 + 12;
         speechBubble.clear()
           .roundRect(-bubbleWidth / 2, -bubbleHeight / 2, bubbleWidth, bubbleHeight, 12)
-          .fill(0xeee1c6)
-          .stroke({ color: 0x9b896d, width: 2 });
+          .fill(0xeee1c6);
         speechBubble
           .moveTo(tailStartX, tailY)
           .lineTo(tailTipX, tailTipY)
           .lineTo(tailEndX, tailY)
           .closePath()
-          .fill(0xeee1c6)
-          .moveTo(tailStartX, tailY)
-          .lineTo(tailTipX, tailTipY)
-          .lineTo(tailEndX, tailY)
-          .stroke({ color: 0x9b896d, width: 2 });
+          .fill(0xeee1c6);
         speechBubble.position.set(bubbleX, bubbleY);
         prompt.position.set(bubbleX, bubbleY);
         const resultPanelWidth = Math.min(width - 20, 400);
@@ -688,7 +692,6 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
           textConfig.prompt.maxFontSize,
           width * textConfig.prompt.widthRatio,
         );
-        prompt.style.fontSize = promptFontSize;
         resultTimesFontSize = Math.min(
           textConfig.resultTimes.maxFontSize,
           width * textConfig.resultTimes.widthRatio,
@@ -730,10 +733,14 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
         const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
 
-        prompt.text = isReady
-          ? `${snapshot.targetSeconds}秒、温めて参れ`
-          : "頃合いを見て参れ";
-        fitTextToWidth(prompt, promptMaxWidth, promptFontSize);
+        promptPrefix.text = "";
+        promptSeconds.text = isReady ? `${snapshot.targetSeconds}秒` : "";
+        promptSuffix.text = isReady ? "、温めて参れ" : "頃合いを見て参れ";
+        fitInlineTextToWidth([
+          { text: promptPrefix, fontSize: promptFontSize },
+          { text: promptSeconds, fontSize: promptFontSize * 1.8 },
+          { text: promptSuffix, fontSize: promptFontSize },
+        ], promptMaxWidth, textConfig.prompt.secondsGap);
         speechBubble.visible = isReady || isWarming;
         prompt.visible = isReady || isWarming;
         buttonLabel.text = isReady
