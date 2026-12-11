@@ -170,37 +170,103 @@ function createWaitress() {
 
 function createOkonomiyaki() {
   const food = new Container();
-  const rim = new Graphics().ellipse(0, 0, 112, 67).fill(0xd4aa62);
-  const rawFace = new Graphics()
-    .ellipse(0, -5, 104, 59).fill(0xf1dfbb)
-    .ellipse(-32, -20, 15, 8).fill(0xf8ebd1)
-    .ellipse(28, 12, 24, 9).fill(0xe8d4ad);
-  const cookedFace = new Graphics()
-    .ellipse(0, -5, 104, 59).fill(0xb97342)
-    .ellipse(-30, -18, 22, 10).fill(0xd28a50)
-    .ellipse(32, 14, 25, 10).fill(0x8c4c32)
-    .ellipse(17, -25, 19, 8).fill(0x9d5736);
-  const finishedFace = new Graphics()
-    .ellipse(0, -5, 104, 59).fill(0x9c5031)
-    .ellipse(-35, -20, 22, 9).fill(0xc27740)
-    .ellipse(29, 13, 27, 10).fill(0x773e2e)
-    .moveTo(-48, -12).bezierCurveTo(-20, -25, 12, 1, 48, -15)
-    .stroke({ color: 0x642e2d, width: 4, cap: "round" })
-    .moveTo(-39, 3).bezierCurveTo(-8, -8, 15, 16, 40, 0)
-    .stroke({ color: 0xe7d2a7, width: 3, cap: "round" })
-    .circle(-24, -23, 3).fill(0x718052)
-    .circle(11, -9, 3).fill(0x718052)
-    .circle(34, -22, 3).fill(0x718052);
-  food.addChild(rim, rawFace, cookedFace, finishedFace);
+  const outer = new Graphics();
+  const cookedBand = new Graphics();
+  const innerBand = new Graphics();
+  const rawFace = new Graphics();
+  const cookedFace = new Graphics();
+  const burntFace = new Graphics();
+  const toppings = new Graphics();
+
+  function drawWavyLayer(graphics, radiusX, radiusY, color) {
+    graphics.clear()
+      .moveTo(0, -radiusY)
+      .bezierCurveTo(radiusX * 0.42, -radiusY * 1.04, radiusX * 0.83, -radiusY * 0.88, radiusX * 0.94, -radiusY * 0.50)
+      .bezierCurveTo(radiusX * 1.06, -radiusY * 0.16, radiusX * 0.97, radiusY * 0.20, radiusX * 0.85, radiusY * 0.57)
+      .bezierCurveTo(radiusX * 0.73, radiusY * 0.94, radiusX * 0.34, radiusY * 1.02, 0, radiusY)
+      .bezierCurveTo(-radiusX * 0.42, radiusY * 1.06, -radiusX * 0.81, radiusY * 0.83, -radiusX * 0.93, radiusY * 0.46)
+      .bezierCurveTo(-radiusX * 1.05, radiusY * 0.10, -radiusX * 0.97, -radiusY * 0.20, -radiusX * 0.86, -radiusY * 0.56)
+      .bezierCurveTo(-radiusX * 0.74, -radiusY * 0.94, -radiusX * 0.36, -radiusY * 1.01, 0, -radiusY)
+      .closePath()
+      .fill(color);
+  }
+
+  drawWavyLayer(outer, 112, 67, 0xf2c688);
+  drawWavyLayer(cookedBand, 103, 59, 0xd98a45);
+  drawWavyLayer(innerBand, 96, 53, 0x9a4a22);
+  drawWavyLayer(rawFace, 88, 46, 0xf1dfbb);
+  drawWavyLayer(cookedFace, 88, 46, 0xc47a43);
+  cookedFace
+    .ellipse(-35, -19, 21, 8).fill(0xd89252)
+    .ellipse(34, 15, 23, 8).fill(0x9a4a22)
+    .ellipse(5, -30, 17, 7).fill(0xe1a15c);
+  drawWavyLayer(burntFace, 88, 46, 0x2a1a12);
+  burntFace
+    .ellipse(-30, -14, 25, 11).fill(0x1d130f)
+    .ellipse(28, 13, 34, 15).fill(0x1d130f)
+    .ellipse(9, -29, 17, 8).fill(0x392217);
+
+  toppings
+    .moveTo(-83, -12)
+    .bezierCurveTo(-58, -22, -43, 3, -18, -12)
+    .bezierCurveTo(1, -22, 19, 3, 42, -11)
+    .bezierCurveTo(58, -20, 72, -12, 84, -19)
+    .lineTo(84, -5)
+    .bezierCurveTo(68, 3, 58, -7, 42, 3)
+    .bezierCurveTo(18, 18, 4, -5, -18, 4)
+    .bezierCurveTo(-42, 17, -60, -4, -81, 3)
+    .closePath()
+    .fill(0x621c16)
+    .moveTo(-74, -8)
+    .bezierCurveTo(-48, -20, -38, 1, -14, -10)
+    .bezierCurveTo(10, -20, 20, 2, 45, -11)
+    .stroke({ color: 0xfbe8a6, width: 7, cap: "round", join: "round" })
+    .moveTo(-73, 7)
+    .bezierCurveTo(-50, -4, -34, 15, -12, 6)
+    .bezierCurveTo(10, -4, 29, 16, 50, 5)
+    .stroke({ color: 0xfbe8a6, width: 7, cap: "round", join: "round" });
+
+  for (let index = 0; index < 38; index += 1) {
+    const x = ((index * 47) % 157) - 78;
+    const y = ((index * 31) % 67) - 33;
+    const color = index % 2 === 0 ? 0x2f6b3a : 0x6e9b3c;
+    toppings.rect(x, y, 3 + (index % 2), 4).fill(color);
+  }
+
+  for (let index = 0; index < 15; index += 1) {
+    const x = ((index * 29) % 48) - 24;
+    const y = -8 + (index % 5) * 4;
+    const lean = index % 2 === 0 ? 8 : -7;
+    toppings
+      .moveTo(x, y)
+      .lineTo(x + lean, y - 15 - (index % 3) * 3)
+      .stroke({
+        color: index % 2 === 0 ? 0xf3b990 : 0xe8926a,
+        width: 3,
+        cap: "round",
+      });
+  }
+
+  toppings
+    .moveTo(-64, -28).bezierCurveTo(-55, -34, -46, -32, -39, -28)
+    .moveTo(20, -34).bezierCurveTo(29, -38, 38, -35, 44, -30)
+    .moveTo(-4, 24).bezierCurveTo(5, 20, 11, 22, 16, 26)
+    .stroke({ color: 0xffffff, alpha: 0.82, width: 3, cap: "round" });
+
+  food.addChild(outer, cookedBand, innerBand, rawFace, cookedFace, burntFace, toppings);
   cookedFace.visible = false;
-  finishedFace.visible = false;
+  burntFace.visible = false;
+  toppings.visible = false;
   return {
     container: food,
     setFace(face, heat, squash) {
+      outer.tint = 0xf2c688;
+      cookedBand.tint = interpolateColor(0xe6bc79, 0x704022, heat);
+      innerBand.tint = interpolateColor(0x9a4a22, 0x2a1a12, heat);
       rawFace.visible = face === "raw";
-      cookedFace.visible = face === "cooked";
-      finishedFace.visible = face === "finished";
-      rim.tint = interpolateColor(0xe4c878, 0x6d352b, heat);
+      cookedFace.visible = face === "cooked" || face === "finished";
+      burntFace.visible = face === "burnt";
+      toppings.visible = face === "finished";
       food.scale.y = squash;
     },
   };
@@ -208,22 +274,44 @@ function createOkonomiyaki() {
 
 function createHandAndSpatula() {
   const handAndSpatula = new Container();
+  const blade = new Graphics()
+    .moveTo(-88, -126).lineTo(-72, -144).lineTo(-9, -113)
+    .lineTo(-27, -72).closePath().fill(0xe6e6e6);
+  const bladeLeft = new Graphics()
+    .moveTo(-88, -126).lineTo(-72, -144).lineTo(-57, -136)
+    .lineTo(-47, -82).lineTo(-27, -72).closePath().fill(0xd2d2d2);
+  const bladeRight = new Graphics()
+    .moveTo(-57, -136).lineTo(-9, -113).lineTo(-27, -72)
+    .lineTo(-47, -82).closePath().fill(0xd2d2d2);
+  const handle = new Container();
+  handle.position.set(-46, -92);
+  handle.rotation = -0.29;
+  handle.addChild(
+    new Graphics()
+      .roundRect(-9, -4, 18, 198, 8)
+      .fill(0x6b3a12)
+      .circle(0, 10, 4)
+      .fill(0x8a5a30),
+  );
+  const connector = new Graphics()
+    .rect(-54, -91, 17, 14)
+    .fill(0xc4c4c4);
+  const hand = new Graphics()
+    .moveTo(27, 58).lineTo(51, 41).lineTo(72, 57)
+    .lineTo(62, 84).lineTo(40, 91).lineTo(19, 75)
+    .closePath().fill(0xe5b18c);
+  const forearm = new Graphics()
+    .moveTo(42, 84).lineTo(78, 101).lineTo(115, 145)
+    .lineTo(85, 164).lineTo(48, 123).lineTo(24, 91)
+    .closePath().fill(0xd18e70);
   handAndSpatula.addChild(
-    new Graphics()
-      .moveTo(-68, -120).lineTo(-35, -137).lineTo(12, -53)
-      .lineTo(-21, -35).closePath().fill(0xb9c0c1)
-      .stroke({ color: 0x686f72, width: 3 }),
-    new Graphics()
-      .moveTo(-22, -38).lineTo(-8, -47).lineTo(45, 70)
-      .lineTo(16, 82).closePath().fill(0x98633e),
-    new Graphics()
-      .moveTo(27, 58).lineTo(51, 41).lineTo(72, 57)
-      .lineTo(62, 84).lineTo(40, 91).lineTo(19, 75)
-      .closePath().fill(0xe5b18c),
-    new Graphics()
-      .moveTo(42, 84).lineTo(78, 101).lineTo(115, 145)
-      .lineTo(85, 164).lineTo(48, 123).lineTo(24, 91)
-      .closePath().fill(0xd18e70),
+    handle,
+    blade,
+    bladeLeft,
+    bladeRight,
+    connector,
+    hand,
+    forearm,
   );
   return handAndSpatula;
 }
@@ -408,9 +496,21 @@ export function createStage2({
           face = flip < 0.5 ? "raw" : "cooked";
         } else if (isPresenting) {
           flip = snapshot.presentationProgress;
-          face = flip < 0.5 ? "cooked" : "finished";
+          if (flip >= 0.5) {
+            face = snapshot.difference < -1
+              ? "raw"
+              : snapshot.difference > 1
+                ? "burnt"
+                : "finished";
+          } else {
+            face = "cooked";
+          }
         } else if (snapshot.phase === "result") {
-          face = "finished";
+          face = snapshot.difference < -1
+            ? "raw"
+            : snapshot.difference > 1
+              ? "burnt"
+              : "finished";
         }
 
         const flipScale = isWarming || isPresenting
@@ -419,21 +519,24 @@ export function createStage2({
         food.setFace(face, heat, baseFoodScale.y * flipScale);
         food.container.scale.x = baseFoodScale.x;
 
+        const isBurnt = (isPresenting || snapshot.phase === "result")
+          && snapshot.difference > 1;
         steam.clear();
         const steamCount = isWarming || isPresenting
           ? 1 + Math.round(heat * 4)
           : 2;
-        for (let index = 0; index < steamCount; index += 1) {
-          const x = (index - (steamCount - 1) / 2) * 18;
+        const visibleSteamCount = isBurnt ? 5 : steamCount;
+        for (let index = 0; index < visibleSteamCount; index += 1) {
+          const x = (index - (visibleSteamCount - 1) / 2) * 18;
           const sway = Math.sin(now / 580 + index * 1.4) * (4 + heat * 8);
           const rise = 55 + heat * 18;
           steam
             .moveTo(x, -45)
             .bezierCurveTo(x - 8 + sway, -62, x + 10 - sway, -rise, x + sway, -rise - 18)
             .stroke({
-              color: 0xffead1,
-              alpha: 0.28 + heat * 0.55,
-              width: 3 + heat * 1.5,
+              color: isBurnt ? 0x554b44 : 0xffead1,
+              alpha: isBurnt ? 0.82 : 0.28 + heat * 0.55,
+              width: isBurnt ? 6 : 3 + heat * 1.5,
               cap: "round",
             });
         }
