@@ -1,6 +1,9 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "./config.js";
 import { fitTextToWidth } from "./fitText.js";
+import { createSandal, createShogun } from "./stages/stage1.js";
+import { createOkonomiyaki } from "./stages/stage2.js";
+import { createHatchling } from "./stages/stage3.js";
 
 function mixColor(from, to, progress) {
   const start = [from >> 16, (from >> 8) & 0xff, from & 0xff];
@@ -10,45 +13,24 @@ function mixColor(from, to, progress) {
   return (channels[0] << 16) | (channels[1] << 8) | channels[2];
 }
 
-function drawShogun(container) {
-  const ink = 0x4a2635;
-  container.addChild(
-    new Graphics()
-      .moveTo(-39, 0).lineTo(-31, -59).lineTo(-21, -84)
-      .lineTo(21, -84).lineTo(31, -59).lineTo(39, 0)
-      .closePath().fill(ink),
-    new Graphics()
-      .moveTo(-28, -59).lineTo(-43, -48).lineTo(-35, -20)
-      .lineTo(-17, -31).lineTo(17, -31).lineTo(35, -20)
-      .lineTo(43, -48).lineTo(28, -59).closePath().fill(0x9d4650),
-    new Graphics().ellipse(0, -89, 15, 18).fill(0xf0c69d),
-    new Graphics()
-      .ellipse(0, -111, 5, 12).fill(ink)
-      .rect(-7, -105, 14, 4).fill(ink),
-    new Graphics()
-      .moveTo(-14, -66).lineTo(0, -45).lineTo(14, -66)
-      .stroke({ color: 0xf0c69d, width: 3 }),
-    new Graphics()
-      .moveTo(-7, -56).lineTo(0, -28).lineTo(7, -56)
-      .closePath().fill(0xe9d2ac),
-  );
-}
+function createShogunHoldingSandal() {
+  const shogun = createShogun();
+  const sandalVisual = createSandal();
+  const sandal = sandalVisual.container;
+  const arms = new Graphics()
+    .moveTo(-25, -66).lineTo(-18, -64).lineTo(-18, -54)
+    .lineTo(-23, -49).lineTo(-30, -57).closePath().fill(0x703949)
+    .moveTo(25, -66).lineTo(18, -64).lineTo(18, -54)
+    .lineTo(23, -49).lineTo(30, -57).closePath().fill(0x703949)
+    .ellipse(-22, -50, 4, 4).fill(0xe3c7a8)
+    .ellipse(22, -50, 4, 4).fill(0xe3c7a8);
 
-function drawOkonomiyaki(container) {
-  container.addChild(
-    new Graphics()
-      .ellipse(0, 0, 80, 21).fill(0xffebc3)
-      .ellipse(0, -12, 69, 20).fill(0x75402d)
-      .ellipse(0, -17, 65, 18).fill(0xc87b42)
-      .ellipse(0, -23, 61, 16).fill(0xe8a95f)
-      .moveTo(-46, -24).bezierCurveTo(-20, -32, 16, -14, 48, -27)
-      .stroke({ color: 0x73352d, width: 5, cap: "round" })
-      .moveTo(-40, -18).bezierCurveTo(-12, -9, 15, -29, 42, -16)
-      .stroke({ color: 0xf3e3bb, width: 3, cap: "round" })
-      .circle(-20, -22, 3).fill(0x53704a)
-      .circle(5, -12, 3).fill(0x53704a)
-      .circle(29, -26, 3).fill(0x53704a),
-  );
+  sandalVisual.setHeat(0);
+  sandal.scale.set(0.32);
+  sandal.position.set(0, -49);
+  sandal.rotation = Math.PI / 2;
+  shogun.addChild(sandal, arms);
+  return shogun;
 }
 
 export function createHomeScreen(onStart) {
@@ -58,8 +40,10 @@ export function createHomeScreen(onStart) {
       const { title: titleConfig, startButton: startButtonConfig } = TEXT_CONFIG.home;
       const background = new Graphics();
       const rays = new Graphics();
-      const shogun = new Container();
-      const okonomiyaki = new Container();
+      const shogun = createShogunHoldingSandal();
+      const okonomiyakiVisual = createOkonomiyaki();
+      const okonomiyaki = okonomiyakiVisual.container;
+      const chick = createHatchling(false, { includeShellPieces: false });
       const steam = new Graphics();
       const title = new Text({
         text: "あたた名人",
@@ -85,16 +69,28 @@ export function createHomeScreen(onStart) {
           fontWeight: startButtonConfig.fontWeight,
         },
       });
+      const animationStartedAt = Date.now();
 
-      drawShogun(shogun);
-      drawOkonomiyaki(okonomiyaki);
+      okonomiyakiVisual.setFace("finished", 1, 1);
+      shogun.pivot.set(0, -52);
+      chick.pivot.set(0, -36);
       title.anchor.set(TEXT_CONFIG.centerAnchor);
       buttonLabel.anchor.set(TEXT_CONFIG.centerAnchor);
       button.eventMode = "static";
       button.cursor = "pointer";
       button.on("pointertap", onStart);
 
-      app.stage.addChild(background, rays, shogun, okonomiyaki, steam, title, button, buttonLabel);
+      app.stage.addChild(
+        background,
+        rays,
+        shogun,
+        okonomiyaki,
+        chick,
+        steam,
+        title,
+        button,
+        buttonLabel,
+      );
 
       function layout() {
         const { width, height } = app.renderer;
@@ -110,7 +106,7 @@ export function createHomeScreen(onStart) {
         }
 
         rays.clear();
-        const centerY = height * 0.53;
+        const raysCenterY = height * 0.53;
         const radius = Math.hypot(width, height);
         const count = 18;
         for (let index = 0; index < count; index += 1) {
@@ -123,13 +119,28 @@ export function createHomeScreen(onStart) {
             .closePath()
             .fill({ color: 0xffe4a0, alpha: index % 2 === 0 ? 0.16 : 0.08 });
         }
-        rays.position.set(width / 2, centerY);
+        rays.position.set(width / 2, raysCenterY);
 
-        const scale = Math.min(1, width / 390, height / 570);
-        shogun.scale.set(scale);
-        shogun.position.set(width * 0.32, height * 0.56);
+        const scale = Math.min(0.78, width / 420, height / 620);
+        const characterScale = Math.min(1, width / 360, height / 520);
+        const centerX = width / 2;
+        const illustrationCenterY = height * 0.52;
+        const orbitRadius = Math.min(width * 0.22, height * 0.15);
+        shogun.scale.set(characterScale);
+        shogun.position.set(
+          centerX + Math.cos(-Math.PI / 2) * orbitRadius,
+          illustrationCenterY + Math.sin(-Math.PI / 2) * orbitRadius,
+        );
         okonomiyaki.scale.set(scale);
-        okonomiyaki.position.set(width * 0.70, height * 0.57);
+        okonomiyaki.position.set(
+          centerX + Math.cos(Math.PI / 6) * orbitRadius,
+          illustrationCenterY + Math.sin(Math.PI / 6) * orbitRadius,
+        );
+        chick.scale.set(characterScale);
+        chick.position.set(
+          centerX + Math.cos(5 * Math.PI / 6) * orbitRadius,
+          illustrationCenterY + Math.sin(5 * Math.PI / 6) * orbitRadius,
+        );
         steam.position.copyFrom(okonomiyaki.position);
         steam.scale.set(scale);
 
@@ -172,8 +183,12 @@ export function createHomeScreen(onStart) {
 
       function tick() {
         const now = Date.now();
+        const time = (now - animationStartedAt) / 1000;
         rays.rotation = (now % 60000) / 60000 * Math.PI * 2;
-        drawSteam(now / 1000);
+        shogun.rotation = time * 0.12;
+        okonomiyaki.rotation = -time * 0.14;
+        chick.rotation = time * 0.16;
+        drawSteam(time);
       }
 
       layout();

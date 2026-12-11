@@ -129,7 +129,7 @@ function createText(text, style) {
   return display;
 }
 
-function createSandal() {
+export function createSandal() {
   const sandal = new Container();
   const glow = new Graphics()
     .ellipse(0, 2, 58, 96)
@@ -311,7 +311,7 @@ function drawScenery(scenery, width, height) {
   return houseWidth;
 }
 
-function createShogun() {
+export function createShogun() {
   const figure = new Container();
 
   addPolygon(figure, [
