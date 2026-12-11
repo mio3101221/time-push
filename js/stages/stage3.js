@@ -1,4 +1,6 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { TEXT_CONFIG } from "../config.js";
+import { fitTextToWidth } from "../fitText.js";
 
 const presentationDuration = 900;
 
@@ -113,7 +115,7 @@ function createGame() {
 
 function createText(text, style) {
   const display = new Text({ text, style });
-  display.anchor.set(0.5);
+  display.anchor.set(TEXT_CONFIG.centerAnchor);
   return display;
 }
 
@@ -317,6 +319,7 @@ export function createStage3({
 
   return {
     mount(app) {
+      const textConfig = TEXT_CONFIG.stage3;
       const scenery = new Graphics();
       const grandfather = createGrandfather();
       const nest = createNest();
@@ -327,47 +330,53 @@ export function createStage3({
       const grownChicken = createAdultChicken();
       const bubble = new Graphics();
       const prompt = createText("", {
-        fill: 0x3c3028,
-        fontFamily: "sans-serif",
-        fontSize: 17,
-        fontWeight: "700",
+        fill: textConfig.prompt.color,
+        fontFamily: textConfig.prompt.fontFamily,
+        fontSize: textConfig.prompt.fontSize,
+        fontWeight: textConfig.prompt.fontWeight,
       });
       const resultPanel = new Graphics();
       const resultTimes = createText("", {
-        fill: 0xe7ebf2,
-        fontFamily: "sans-serif",
-        fontSize: 17,
+        fill: textConfig.resultTimes.color,
+        fontFamily: textConfig.resultTimes.fontFamily,
+        fontSize: textConfig.resultTimes.fontSize,
       });
       const resultDifference = createText("", {
-        fill: 0xb5bfce,
-        fontFamily: "sans-serif",
-        fontSize: 16,
+        fill: textConfig.resultDifference.color,
+        fontFamily: textConfig.resultDifference.fontFamily,
+        fontSize: textConfig.resultDifference.fontSize,
       });
       const remark = createText("", {
-        fill: 0xffd791,
-        fontFamily: "sans-serif",
-        fontSize: 20,
-        fontWeight: "700",
+        fill: textConfig.remark.color,
+        fontFamily: textConfig.remark.fontFamily,
+        fontSize: textConfig.remark.fontSize,
+        fontWeight: textConfig.remark.fontWeight,
       });
       const button = new Graphics();
       const buttonLabel = createText("", {
-        fill: 0x111722,
-        fontFamily: "sans-serif",
-        fontSize: 18,
-        fontWeight: "700",
+        fill: textConfig.buttonLabel.color,
+        fontFamily: textConfig.buttonLabel.fontFamily,
+        fontSize: textConfig.buttonLabel.fontSize,
+        fontWeight: textConfig.buttonLabel.fontWeight,
       });
       const homeButton = new Graphics();
       const homeLabel = createText("ホームへ", {
-        fill: 0x111722,
-        fontFamily: "sans-serif",
-        fontSize: 16,
-        fontWeight: "700",
+        fill: textConfig.homeButtonLabel.color,
+        fontFamily: textConfig.homeButtonLabel.fontFamily,
+        fontSize: textConfig.homeButtonLabel.fontSize,
+        fontWeight: textConfig.homeButtonLabel.fontWeight,
       });
       let activePointerId = null;
       let spaceHeld = false;
       let spaceStarted = false;
       let resultSubmitted = false;
       let metrics;
+      let promptFontSize;
+      let promptMaxWidth;
+      let resultTimesFontSize;
+      let resultDifferenceFontSize;
+      let remarkFontSize;
+      let resultTextMaxWidth;
       const enteredAt = Date.now();
 
       function handleResultAction() {
@@ -459,6 +468,7 @@ export function createStage3({
         grownChicken.position.set(width * 0.53, height * 0.78);
 
         const bubbleWidth = Math.min(width - 26, width * 0.62, 270);
+        promptMaxWidth = bubbleWidth - textConfig.prompt.textInsetX;
         bubble.clear()
           .roundRect(-bubbleWidth / 2, -25, bubbleWidth, 50, 12)
           .fill(0xf2e5cb)
@@ -469,21 +479,66 @@ export function createStage3({
           .closePath()
           .fill(0xf2e5cb)
           .stroke({ color: 0x977d5b, width: 2 });
-        bubble.position.set(width * 0.46, height * 0.30);
+        bubble.position.set(
+          width * textConfig.prompt.xRatio,
+          height * textConfig.prompt.yRatio,
+        );
         prompt.position.copyFrom(bubble.position);
-        prompt.style.fontSize = Math.min(17, width * 0.043);
+        promptFontSize = Math.min(
+          textConfig.prompt.maxFontSize,
+          width * textConfig.prompt.widthRatio,
+        );
+        prompt.style.fontSize = promptFontSize;
 
+        const resultPanelWidth = Math.min(width - 20, 400);
+        const resultPanelHeight = textConfig.resultPanel.height;
+        const resultPanelY = Math.min(
+          height * textConfig.resultPanel.centerYRatio,
+          height
+            - textConfig.button.yOffset
+            - 25
+            - resultPanelHeight / 2
+            - textConfig.resultPanel.bottomGap,
+        );
+        resultTextMaxWidth = resultPanelWidth - textConfig.resultPanel.textInsetX;
         resultPanel.clear()
-          .roundRect(-Math.min(width - 20, 400) / 2, -39, Math.min(width - 20, 400), 78, 14)
+          .roundRect(
+            -resultPanelWidth / 2,
+            -resultPanelHeight / 2,
+            resultPanelWidth,
+            resultPanelHeight,
+            14,
+          )
           .fill({ color: 0x243349, alpha: 0.89 })
           .stroke({ color: 0x8895a4, alpha: 0.8, width: 1 });
-        resultPanel.position.set(width / 2, height * 0.72);
-        resultTimes.position.set(width / 2, height * 0.665);
-        resultDifference.position.set(width / 2, height * 0.71);
-        remark.position.set(width / 2, height * 0.755);
-        resultTimes.style.fontSize = Math.min(17, width * 0.04);
-        resultDifference.style.fontSize = Math.min(16, width * 0.038);
-        remark.style.fontSize = Math.min(20, width * 0.048);
+        resultPanel.position.set(width / 2, resultPanelY);
+        resultTimes.position.set(
+          width * textConfig.resultTimes.xRatio,
+          resultPanelY + textConfig.resultPanel.timesOffsetY,
+        );
+        resultDifference.position.set(
+          width * textConfig.resultDifference.xRatio,
+          resultPanelY + textConfig.resultPanel.differenceOffsetY,
+        );
+        remark.position.set(
+          width * textConfig.remark.xRatio,
+          resultPanelY + textConfig.resultPanel.remarkOffsetY,
+        );
+        resultTimesFontSize = Math.min(
+          textConfig.resultTimes.maxFontSize,
+          width * textConfig.resultTimes.widthRatio,
+        );
+        resultTimes.style.fontSize = resultTimesFontSize;
+        resultDifferenceFontSize = Math.min(
+          textConfig.resultDifference.maxFontSize,
+          width * textConfig.resultDifference.widthRatio,
+        );
+        resultDifference.style.fontSize = resultDifferenceFontSize;
+        remarkFontSize = Math.min(
+          textConfig.remark.maxFontSize,
+          width * textConfig.remark.widthRatio,
+        );
+        remark.style.fontSize = remarkFontSize;
         drawState(game.getSnapshot());
       }
 
@@ -552,6 +607,7 @@ export function createStage3({
         prompt.text = isReady
           ? `${snapshot.targetSeconds}秒あたためたら、かえるでな`
           : "もうすぐ生まれるかのう…";
+        fitTextToWidth(prompt, promptMaxWidth, promptFontSize);
         bubble.visible = isReady || isWarming;
         prompt.visible = bubble.visible;
         buttonLabel.text = isReady
@@ -573,10 +629,13 @@ export function createStage3({
         if (isResult) {
           const sign = snapshot.difference < 0 ? "-" : "+";
           resultTimes.text =
-            `目標 ${snapshot.targetSeconds.toFixed(2)}秒　実際 ${snapshot.elapsedSeconds.toFixed(2)}秒`;
+            `目標 ${snapshot.targetSeconds.toFixed(1)}秒　実際 ${snapshot.elapsedSeconds.toFixed(1)}秒`;
           resultDifference.text =
-            `差 ${sign}${Math.abs(snapshot.difference).toFixed(2)}秒`;
+            `差 ${sign}${Math.abs(snapshot.difference).toFixed(1)}秒`;
           remark.text = snapshot.outcome.remark;
+          fitTextToWidth(resultTimes, resultTextMaxWidth, resultTimesFontSize);
+          fitTextToWidth(resultDifference, resultTextMaxWidth, resultDifferenceFontSize);
+          fitTextToWidth(remark, resultTextMaxWidth, remarkFontSize);
         }
 
         const { width, height } = metrics ?? {
@@ -588,10 +647,26 @@ export function createStage3({
         const buttonWidth = isResult && split
           ? compactWidth
           : Math.min(264, width - 32);
-        const offset = split ? compactWidth / 2 + 8 : 0;
-        button.position.set(width / 2 - offset, height - 38);
+        fitTextToWidth(
+          buttonLabel,
+          buttonWidth - textConfig.button.textInsetX,
+          textConfig.buttonLabel.fontSize,
+        );
+        fitTextToWidth(
+          homeLabel,
+          compactWidth - textConfig.button.textInsetX,
+          textConfig.homeButtonLabel.fontSize,
+        );
+        const offset = split ? compactWidth / 2 + textConfig.button.splitGap : 0;
+        button.position.set(
+          width * textConfig.button.xRatio - offset,
+          height - textConfig.button.yOffset,
+        );
         buttonLabel.position.copyFrom(button.position);
-        homeButton.position.set(width / 2 + offset, height - 38);
+        homeButton.position.set(
+          width * textConfig.button.xRatio + offset,
+          height - textConfig.button.yOffset,
+        );
         homeLabel.position.copyFrom(homeButton.position);
         button.clear()
           .roundRect(-buttonWidth / 2, -25, buttonWidth, 50, 25)

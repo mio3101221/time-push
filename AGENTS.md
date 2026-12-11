@@ -12,6 +12,8 @@
 - JS は役割ごとにモジュールに分ける（main.js は組み立てだけ）
 - `index.html` はアプリの起点、`css/style.css` はページと PixiJS キャンバスの表示設定を担当する
 - `js/main.js` はステージを選び、共通シーンを起動する
+- `js/config.js` は各画面の文字サイズ、色、位置の設定をまとめる
+- `js/fitText.js` は表示枠の幅に合わせて文字サイズを調整する
 - `js/createScene.js` は PixiJS アプリの初期化と共通タイトル表示を担当する
 - `js/homeScreen.js` はホーム画面の描画、演出、ラウンド開始入力を担当する
 - `js/rounds.js` は登録済みステージのラウンド進行、採点、評価画面を担当する

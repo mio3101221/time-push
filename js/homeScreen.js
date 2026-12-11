@@ -1,4 +1,6 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { TEXT_CONFIG } from "./config.js";
+import { fitTextToWidth } from "./fitText.js";
 
 function mixColor(from, to, progress) {
   const start = [from >> 16, (from >> 8) & 0xff, from & 0xff];
@@ -53,6 +55,7 @@ export function createHomeScreen(onStart) {
   return {
     showGlobalTitle: false,
     mount(app) {
+      const { title: titleConfig, startButton: startButtonConfig } = TEXT_CONFIG.home;
       const background = new Graphics();
       const rays = new Graphics();
       const shogun = new Container();
@@ -61,27 +64,32 @@ export function createHomeScreen(onStart) {
       const title = new Text({
         text: "あたた名人",
         style: {
-          fill: 0xfff4d8,
-          fontFamily: '"Yuji Boku", serif',
-          fontSize: 64,
-          dropShadow: { color: 0xa64032, blur: 4, distance: 3, angle: Math.PI / 2 },
+          fill: titleConfig.color,
+          fontFamily: titleConfig.fontFamily,
+          fontSize: titleConfig.baseFontSize,
+          dropShadow: {
+            color: titleConfig.shadow.color,
+            blur: titleConfig.shadow.blur,
+            distance: titleConfig.shadow.distance,
+            angle: titleConfig.shadow.angle,
+          },
         },
       });
       const button = new Graphics();
       const buttonLabel = new Text({
         text: "あたためはじめる",
         style: {
-          fill: 0x3e2830,
-          fontFamily: "sans-serif",
-          fontSize: 18,
-          fontWeight: "700",
+          fill: startButtonConfig.color,
+          fontFamily: startButtonConfig.fontFamily,
+          fontSize: startButtonConfig.baseFontSize,
+          fontWeight: startButtonConfig.fontWeight,
         },
       });
 
       drawShogun(shogun);
       drawOkonomiyaki(okonomiyaki);
-      title.anchor.set(0.5);
-      buttonLabel.anchor.set(0.5);
+      title.anchor.set(TEXT_CONFIG.centerAnchor);
+      buttonLabel.anchor.set(TEXT_CONFIG.centerAnchor);
       button.eventMode = "static";
       button.cursor = "pointer";
       button.on("pointertap", onStart);
@@ -125,15 +133,29 @@ export function createHomeScreen(onStart) {
         steam.position.copyFrom(okonomiyaki.position);
         steam.scale.set(scale);
 
-        title.style.fontSize = Math.min(72, width * 0.17);
-        title.position.set(width / 2, height * 0.16);
-        button.position.set(width / 2, height - 48);
+        const titleFontSize = Math.min(
+          titleConfig.maxFontSize,
+          width * titleConfig.widthRatio,
+        );
+        title.style.fontSize = titleFontSize;
+        title.position.set(width * titleConfig.xRatio, height * titleConfig.yRatio);
+        button.position.set(
+          width * startButtonConfig.xRatio,
+          height - startButtonConfig.yOffset,
+        );
+        const buttonWidth = Math.min(300, width - 40);
         button.clear()
-          .roundRect(-Math.min(300, width - 40) / 2, -25, Math.min(300, width - 40), 50, 25)
+          .roundRect(-buttonWidth / 2, -25, buttonWidth, 50, 25)
           .fill(0xffd791)
           .stroke({ color: 0xffe6bd, width: 2 });
         buttonLabel.position.copyFrom(button.position);
-        buttonLabel.style.fontSize = Math.min(19, width * 0.05);
+        const buttonLabelFontSize = Math.min(
+          startButtonConfig.maxFontSize,
+          width * startButtonConfig.widthRatio,
+        );
+        buttonLabel.style.fontSize = buttonLabelFontSize;
+        fitTextToWidth(title, width - 40, titleFontSize);
+        fitTextToWidth(buttonLabel, buttonWidth - 24, buttonLabelFontSize);
       }
 
       function drawSteam(time) {

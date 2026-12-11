@@ -1,4 +1,6 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { TEXT_CONFIG } from "../config.js";
+import { fitTextToWidth } from "../fitText.js";
 
 function createTarget(previousTarget) {
   if (previousTarget === undefined) {
@@ -123,7 +125,7 @@ function createGame() {
 
 function createText(text, style) {
   const display = new Text({ text, style });
-  display.anchor.set(0.5);
+  display.anchor.set(TEXT_CONFIG.centerAnchor);
   return display;
 }
 
@@ -415,6 +417,7 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
 
   return {
     mount(app) {
+      const textConfig = TEXT_CONFIG.stage1;
       const scenery = new Container();
       const snowfall = new Container();
       const shogun = createShogun();
@@ -422,46 +425,52 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
       const servant = servantVisual.container;
       const speechBubble = new Graphics();
       const prompt = createStageText({
-        fill: 0x302a29,
-        fontFamily: "sans-serif",
-        fontSize: 19,
-        fontWeight: "700",
+        fill: textConfig.prompt.color,
+        fontFamily: textConfig.prompt.fontFamily,
+        fontSize: textConfig.prompt.fontSize,
+        fontWeight: textConfig.prompt.fontWeight,
       });
       const resultTimes = createStageText({
-        fill: 0xe7ebf2,
-        fontFamily: "sans-serif",
-        fontSize: 17,
+        fill: textConfig.resultTimes.color,
+        fontFamily: textConfig.resultTimes.fontFamily,
+        fontSize: textConfig.resultTimes.fontSize,
       });
       const resultDifference = createStageText({
-        fill: 0xb5bfce,
-        fontFamily: "sans-serif",
-        fontSize: 16,
+        fill: textConfig.resultDifference.color,
+        fontFamily: textConfig.resultDifference.fontFamily,
+        fontSize: textConfig.resultDifference.fontSize,
       });
       const resultPanel = new Graphics();
       const remark = createStageText({
-        fill: 0xffd791,
-        fontFamily: "sans-serif",
-        fontSize: 22,
-        fontWeight: "700",
+        fill: textConfig.remark.color,
+        fontFamily: textConfig.remark.fontFamily,
+        fontSize: textConfig.remark.fontSize,
+        fontWeight: textConfig.remark.fontWeight,
       });
       const sandal = createSandal();
       const sandalTray = new Graphics();
       const button = new Graphics();
       const buttonLabel = createStageText({
-        fill: 0x111722,
-        fontFamily: "sans-serif",
-        fontSize: 18,
-        fontWeight: "700",
+        fill: textConfig.buttonLabel.color,
+        fontFamily: textConfig.buttonLabel.fontFamily,
+        fontSize: textConfig.buttonLabel.fontSize,
+        fontWeight: textConfig.buttonLabel.fontWeight,
       });
       const homeButton = new Graphics();
       const homeButtonLabel = createStageText({
-        fill: 0x111722,
-        fontFamily: "sans-serif",
-        fontSize: 16,
-        fontWeight: "700",
+        fill: textConfig.homeButtonLabel.color,
+        fontFamily: textConfig.homeButtonLabel.fontFamily,
+        fontSize: textConfig.homeButtonLabel.fontSize,
+        fontWeight: textConfig.homeButtonLabel.fontWeight,
       });
       const flakes = [];
       let layoutMetrics;
+      let promptFontSize;
+      let promptMaxWidth;
+      let resultTimesFontSize;
+      let resultDifferenceFontSize;
+      let remarkFontSize;
+      let resultTextMaxWidth;
       let activePointerId = null;
       let spaceHeld = false;
       let spaceStartedWarming = false;
@@ -605,8 +614,9 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
         const characterScale = Math.min(1, width / 420, height / 410);
         const bubbleWidth = Math.min(width - 28, width * 0.62, 260);
         const bubbleHeight = 48;
-        const bubbleX = width * 0.60;
-        const bubbleY = height * 0.31;
+        const bubbleX = width * textConfig.prompt.xRatio;
+        const bubbleY = height * textConfig.prompt.yRatio;
+        promptMaxWidth = bubbleWidth - textConfig.prompt.textInsetX;
         const platformY = height * 0.66;
         layoutMetrics = { width, height, houseWidth, characterScale, platformY };
 
@@ -640,21 +650,69 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
           .stroke({ color: 0x9b896d, width: 2 });
         speechBubble.position.set(bubbleX, bubbleY);
         prompt.position.set(bubbleX, bubbleY);
+        const resultPanelWidth = Math.min(width - 20, 400);
+        const resultPanelHeight = textConfig.resultPanel.height;
+        const resultPanelY = Math.min(
+          height * textConfig.resultPanel.centerYRatio,
+          height
+            - textConfig.button.yOffset
+            - 25
+            - resultPanelHeight / 2
+            - textConfig.resultPanel.bottomGap,
+        );
+        resultTextMaxWidth = resultPanelWidth - textConfig.resultPanel.textInsetX;
         resultPanel.clear()
-          .roundRect(-Math.min(width - 20, 400) / 2, -39, Math.min(width - 20, 400), 78, 14)
+          .roundRect(
+            -resultPanelWidth / 2,
+            -resultPanelHeight / 2,
+            resultPanelWidth,
+            resultPanelHeight,
+            14,
+          )
           .fill({ color: 0x17243a, alpha: 0.86 })
           .stroke({ color: 0x718198, alpha: 0.7, width: 1 });
-        resultPanel.position.set(centerX, height * 0.75);
-        resultTimes.position.set(centerX, height * 0.69);
-        resultDifference.position.set(centerX, height * 0.735);
-        remark.position.set(centerX, height * 0.78);
-        prompt.style.fontSize = Math.min(19, width * 0.048);
-        resultTimes.style.fontSize = Math.min(17, width * 0.04);
-        resultDifference.style.fontSize = Math.min(16, width * 0.038);
-        remark.style.fontSize = Math.min(22, width * 0.052);
-        button.position.set(centerX, height - 38);
+        resultPanel.position.set(centerX, resultPanelY);
+        resultTimes.position.set(
+          width * textConfig.resultTimes.xRatio,
+          resultPanelY + textConfig.resultPanel.timesOffsetY,
+        );
+        resultDifference.position.set(
+          width * textConfig.resultDifference.xRatio,
+          resultPanelY + textConfig.resultPanel.differenceOffsetY,
+        );
+        remark.position.set(
+          width * textConfig.remark.xRatio,
+          resultPanelY + textConfig.resultPanel.remarkOffsetY,
+        );
+        promptFontSize = Math.min(
+          textConfig.prompt.maxFontSize,
+          width * textConfig.prompt.widthRatio,
+        );
+        prompt.style.fontSize = promptFontSize;
+        resultTimesFontSize = Math.min(
+          textConfig.resultTimes.maxFontSize,
+          width * textConfig.resultTimes.widthRatio,
+        );
+        resultTimes.style.fontSize = resultTimesFontSize;
+        resultDifferenceFontSize = Math.min(
+          textConfig.resultDifference.maxFontSize,
+          width * textConfig.resultDifference.widthRatio,
+        );
+        resultDifference.style.fontSize = resultDifferenceFontSize;
+        remarkFontSize = Math.min(
+          textConfig.remark.maxFontSize,
+          width * textConfig.remark.widthRatio,
+        );
+        remark.style.fontSize = remarkFontSize;
+        button.position.set(
+          width * textConfig.button.xRatio,
+          height - textConfig.button.yOffset,
+        );
         buttonLabel.position.copyFrom(button.position);
-        homeButton.position.set(centerX, height - 38);
+        homeButton.position.set(
+          width * textConfig.button.xRatio,
+          height - textConfig.button.yOffset,
+        );
         homeButtonLabel.position.copyFrom(homeButton.position);
 
         flakes.forEach((flake) => {
@@ -672,7 +730,10 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
         const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
 
-        prompt.text = isReady ? `${snapshot.targetSeconds}秒、温めて参れ` : "頃合いを見て参れ";
+        prompt.text = isReady
+          ? `${snapshot.targetSeconds}秒、温めて参れ`
+          : "頃合いを見て参れ";
+        fitTextToWidth(prompt, promptMaxWidth, promptFontSize);
         speechBubble.visible = isReady || isWarming;
         prompt.visible = isReady || isWarming;
         buttonLabel.text = isReady
@@ -694,10 +755,13 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
         if (isResult) {
           const sign = snapshot.difference < 0 ? "-" : "+";
           resultTimes.text =
-            `目標 ${snapshot.targetSeconds.toFixed(2)}秒　実際 ${snapshot.elapsedSeconds.toFixed(2)}秒`;
+            `目標 ${snapshot.targetSeconds.toFixed(1)}秒　実際 ${snapshot.elapsedSeconds.toFixed(1)}秒`;
           resultDifference.text =
-            `差 ${sign}${Math.abs(snapshot.difference).toFixed(2)}秒`;
+            `差 ${sign}${Math.abs(snapshot.difference).toFixed(1)}秒`;
           remark.text = snapshot.remark;
+          fitTextToWidth(resultTimes, resultTextMaxWidth, resultTimesFontSize);
+          fitTextToWidth(resultDifference, resultTextMaxWidth, resultDifferenceFontSize);
+          fitTextToWidth(remark, resultTextMaxWidth, remarkFontSize);
         }
 
         const warmth = isReady ? 0 : Math.min(snapshot.elapsedSeconds / snapshot.targetSeconds, 1);
@@ -709,13 +773,23 @@ export function createStage1({ onHome, onResult, resultActionLabel = "もう一�
           ? onResult || !onHome
             ? Math.min(264, width - 32)
             : resultButtonWidth
-          : 264;
+          : Math.min(264, width - 32);
+        fitTextToWidth(
+          buttonLabel,
+          buttonWidth - textConfig.button.textInsetX,
+          textConfig.buttonLabel.fontSize,
+        );
+        fitTextToWidth(
+          homeButtonLabel,
+          resultButtonWidth - textConfig.button.textInsetX,
+          textConfig.homeButtonLabel.fontSize,
+        );
         const buttonOffset = isResult && !onResult && onHome
-          ? resultButtonWidth / 2 + 8
+          ? resultButtonWidth / 2 + textConfig.button.splitGap
           : 0;
-        button.position.x = app.renderer.width / 2 - buttonOffset;
+        button.position.x = app.renderer.width * textConfig.button.xRatio - buttonOffset;
         buttonLabel.position.copyFrom(button.position);
-        homeButton.position.x = app.renderer.width / 2 + buttonOffset;
+        homeButton.position.x = app.renderer.width * textConfig.button.xRatio + buttonOffset;
         homeButtonLabel.position.copyFrom(homeButton.position);
         button.clear()
           .roundRect(-buttonWidth / 2, -25, buttonWidth, 50, 25)
