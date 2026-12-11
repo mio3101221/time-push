@@ -1,8 +1,5 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 
-const coldColor = 0x399cf2;
-const warmColor = 0xff873d;
-
 function createTarget(previousTarget) {
   if (previousTarget === undefined) {
     return Math.floor(Math.random() * 5) + 1;
@@ -124,14 +121,6 @@ function createGame() {
   };
 }
 
-function interpolateColor(progress) {
-  const cold = [0x39, 0x9c, 0xf2];
-  const warm = [0xff, 0x87, 0x3d];
-  const channels = cold.map((start, index) =>
-    Math.round(start + (warm[index] - start) * progress));
-  return (channels[0] << 16) | (channels[1] << 8) | channels[2];
-}
-
 function createText(text, style) {
   const display = new Text({ text, style });
   display.anchor.set(0.5);
@@ -141,35 +130,74 @@ function createText(text, style) {
 function createSandal() {
   const sandal = new Container();
   const glow = new Graphics()
-    .ellipse(0, 2, 55, 94)
-    .fill({ color: coldColor, alpha: 0.16 });
+    .ellipse(0, 2, 58, 96)
+    .fill({ color: 0xf28a3d, alpha: 0 });
+  const shadow = new Graphics()
+    .ellipse(0, 2, 46, 83)
+    .fill({ color: 0x86b9e8, alpha: 0.22 });
   const sole = new Graphics()
     .moveTo(0, -84)
-    .bezierCurveTo(25, -84, 43, -67, 44, -42)
-    .bezierCurveTo(45, -10, 36, 43, 26, 69)
-    .bezierCurveTo(20, 84, 10, 89, 0, 89)
-    .bezierCurveTo(-10, 89, -20, 84, -26, 69)
-    .bezierCurveTo(-36, 43, -45, -10, -44, -42)
-    .bezierCurveTo(-43, -67, -25, -84, 0, -84)
+    .bezierCurveTo(28, -87, 47, -67, 46, -40)
+    .bezierCurveTo(45, -4, 36, 43, 25, 70)
+    .bezierCurveTo(19, 84, 9, 88, 0, 88)
+    .bezierCurveTo(-9, 88, -19, 84, -25, 70)
+    .bezierCurveTo(-36, 43, -45, -4, -46, -40)
+    .bezierCurveTo(-47, -67, -28, -87, 0, -84)
     .closePath()
-    .fill(0xffffff)
-    .stroke({ color: 0xf2f5fc, width: 3 });
+    .fill(0xa88634);
+  const straw = new Graphics()
+    .moveTo(0, -78)
+    .bezierCurveTo(24, -80, 39, -63, 39, -39)
+    .bezierCurveTo(39, -5, 31, 39, 21, 65)
+    .bezierCurveTo(16, 77, 8, 81, 0, 81)
+    .bezierCurveTo(-8, 81, -16, 77, -21, 65)
+    .bezierCurveTo(-31, 39, -39, -5, -39, -39)
+    .bezierCurveTo(-39, -63, -24, -80, 0, -78)
+    .closePath()
+    .fill(0xc9a54a);
+  const weave = new Graphics();
+  for (let y = -60; y <= 60; y += 12) {
+    const halfWidth = 31 * Math.sqrt(1 - (y / 79) ** 2);
+    for (let x = -halfWidth + 4; x < halfWidth - 3; x += 11) {
+      weave
+        .moveTo(x, y)
+        .lineTo(x + 5, y + 1)
+        .stroke({ color: 0xa88634, alpha: 0.78, width: 2, cap: "round" });
+    }
+  }
+  const frost = new Graphics();
+  [
+    [-20, -50, 3], [8, -56, 2], [22, -32, 2.5], [-8, -25, 2],
+    [-25, 2, 2], [12, 8, 3], [25, 34, 2], [-13, 46, 2.5],
+    [4, 63, 2],
+  ].forEach(([x, y, radius]) => {
+    frost.circle(x, y, radius).fill({ color: 0xffffff, alpha: 0.88 });
+  });
   const straps = new Graphics()
-    .moveTo(0, -46)
-    .lineTo(-28, 14)
-    .moveTo(0, -46)
-    .lineTo(28, 14)
-    .stroke({ color: 0xf6e7c9, width: 10, cap: "round", join: "round" })
-    .circle(0, -46, 5)
-    .fill(0xfff8ea);
+    .moveTo(0, -43)
+    .lineTo(-24, 17)
+    .moveTo(0, -43)
+    .lineTo(24, 17)
+    .stroke({ color: 0xd8bc62, width: 12, cap: "round", join: "round" });
+  for (let step = 0; step < 5; step += 1) {
+    const y = -31 + step * 9;
+    const x = 5 + step * 3.2;
+    straps
+      .moveTo(-x - 3, y - 2)
+      .lineTo(-x + 3, y + 2)
+      .moveTo(x - 3, y - 2)
+      .lineTo(x + 3, y + 2)
+      .stroke({ color: 0xf0d88d, width: 2.2, cap: "round" });
+  }
+  straps.circle(0, -43, 5).fill(0xd8bc62);
 
-  sandal.addChild(glow, sole, straps);
+  sandal.addChild(glow, shadow, sole, straw, weave, frost, straps);
   return {
     container: sandal,
     setHeat(progress) {
-      const color = interpolateColor(progress);
-      sole.tint = color;
-      glow.tint = color;
+      glow.alpha = 0.38 * progress;
+      shadow.alpha = 0.22 * (1 - progress);
+      frost.alpha = 1 - progress;
     },
   };
 }
