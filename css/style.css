@@ -9,6 +9,16 @@ body {
   margin: 0;
   overflow: hidden;
   background: #000;
+  display: grid;
+  place-items: center;
+}
+
+#game-canvas-container {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
 }
 
 canvas {
