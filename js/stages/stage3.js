@@ -1,23 +1,27 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 
-const presentationDuration = 760;
+const presentationDuration = 900;
 
-function createTarget() {
-  return Math.floor(Math.random() * 4) + 2;
+function createTarget(previousTarget) {
+  if (previousTarget === undefined) {
+    return Math.floor(Math.random() * 7) + 2;
+  }
+  const choice = Math.floor(Math.random() * 6) + 2;
+  return choice >= previousTarget ? choice + 1 : choice;
 }
 
-function getResult(difference) {
+function getOutcome(difference) {
   const absoluteDifference = Math.abs(difference);
   if (absoluteDifference <= 0.3) {
-    return { kind: "happy", remark: "おお！元気に生まれたのう" };
+    return { type: "lively", remark: "おお、元気に生まれたのう！" };
   }
   if (absoluteDifference <= 1) {
-    return { kind: "sleepy", remark: "ちと眠そうじゃな" };
+    return { type: "sleepy", remark: "ちと眠そうじゃな" };
   }
   if (difference < 0) {
-    return { kind: "egg", remark: "まだ早かったのう…" };
+    return { type: "early", remark: "まだ早かったのう…" };
   }
-  return { kind: "grown", remark: "育ちすぎじゃ！" };
+  return { type: "grown", remark: "育ちすぎじゃ！" };
 }
 
 function createGame() {
@@ -26,7 +30,7 @@ function createGame() {
   let startedAt;
   let stoppedAt;
   let elapsedSeconds = 0;
-  let result = { kind: "egg", remark: "" };
+  let outcome;
   const listeners = new Set();
 
   function getSnapshot() {
@@ -40,17 +44,12 @@ function createGame() {
       difference: phase === "presenting" || phase === "result"
         ? elapsedSeconds - targetSeconds
         : 0,
-      warmth: phase === "warming"
-        ? Math.min((now - startedAt) / (targetSeconds * 1000), 1)
-        : phase === "presenting" || phase === "result"
-          ? Math.min(elapsedSeconds / targetSeconds, 1)
-          : 0,
       presentationProgress: phase === "presenting"
         ? Math.min((now - stoppedAt) / presentationDuration, 1)
         : phase === "result"
           ? 1
           : 0,
-      result,
+      outcome,
     };
   }
 
@@ -75,7 +74,7 @@ function createGame() {
     }
     stoppedAt = Date.now();
     elapsedSeconds = (stoppedAt - startedAt) / 1000;
-    result = getResult(elapsedSeconds - targetSeconds);
+    outcome = getOutcome(elapsedSeconds - targetSeconds);
     phase = "presenting";
     notify();
     return true;
@@ -94,12 +93,12 @@ function createGame() {
     if (phase !== "result") {
       return false;
     }
-    targetSeconds = createTarget();
+    targetSeconds = createTarget(targetSeconds);
     phase = "ready";
     startedAt = undefined;
     stoppedAt = undefined;
     elapsedSeconds = 0;
-    result = { kind: "egg", remark: "" };
+    outcome = undefined;
     notify();
     return true;
   }
@@ -118,188 +117,199 @@ function createText(text, style) {
   return display;
 }
 
-function addPolygon(container, points, color) {
-  const shape = new Graphics().moveTo(points[0][0], points[0][1]);
-  points.slice(1).forEach(([x, y]) => shape.lineTo(x, y));
-  container.addChild(shape.closePath().fill(color));
-  return shape;
-}
-
-function drawFarm(scenery, width, height) {
-  const horizon = height * 0.53;
+function createFarmyard(scenery, width, height) {
   scenery.clear()
-    .rect(0, 0, width, height).fill(0x9dc6d8)
-    .circle(width * 0.82, height * 0.14, Math.min(width, height) * 0.065)
-    .fill({ color: 0xffe6a2, alpha: 0.9 })
-    .rect(0, horizon, width, height - horizon).fill(0xe4edf0)
-    .rect(0, horizon + height * 0.20, width, height * 0.08).fill(0xf4f7f5);
+    .rect(0, 0, width, height).fill(0x9bcce8)
+    .circle(width * 0.82, height * 0.16, Math.min(width, height) * 0.07)
+    .fill(0xffedb5)
+    .rect(0, height * 0.53, width, height * 0.47).fill(0xdce6c7)
+    .rect(0, height * 0.72, width, height * 0.28).fill(0xc9d5b5);
 
-  addPolygon(scenery, [
-    [width * 0.75, horizon + height * 0.10],
-    [width * 0.75, height * 0.39],
-    [width * 0.91, height * 0.39],
-    [width * 0.91, horizon + height * 0.10],
-  ], 0xb8794e);
-  addPolygon(scenery, [
-    [width * 0.72, height * 0.39],
-    [width * 0.83, height * 0.30],
-    [width * 0.94, height * 0.39],
-  ], 0x75463a);
-  addPolygon(scenery, [
-    [width * 0.72, height * 0.39],
-    [width * 0.83, height * 0.34],
-    [width * 0.94, height * 0.39],
-    [width * 0.92, height * 0.41],
-    [width * 0.83, height * 0.37],
-    [width * 0.74, height * 0.41],
-  ], 0xf3f5ef);
-
-  const fenceY = horizon + height * 0.08;
+  const shedX = width * 0.66;
+  const shedY = height * 0.25;
+  const shedWidth = width * 0.31;
+  const shedHeight = height * 0.30;
   scenery
-    .rect(0, fenceY, width, height * 0.018).fill(0x855b3f)
-    .rect(0, fenceY + height * 0.11, width, height * 0.018).fill(0x855b3f);
-  for (let x = width * 0.04; x < width; x += width * 0.13) {
+    .rect(shedX, shedY, shedWidth, shedHeight).fill(0x956445)
+    .moveTo(shedX - 10, shedY + 2)
+    .lineTo(shedX + shedWidth / 2, shedY - height * 0.11)
+    .lineTo(shedX + shedWidth + 10, shedY + 2)
+    .closePath().fill(0x684638)
+    .rect(shedX + shedWidth * 0.37, shedY + shedHeight * 0.36, shedWidth * 0.28, shedHeight * 0.64)
+    .fill(0x543a31)
+    .rect(shedX + shedWidth * 0.08, shedY + shedHeight * 0.22, shedWidth * 0.20, shedHeight * 0.25)
+    .fill(0xc3b28e);
+
+  const fenceY = height * 0.51;
+  const postSpacing = Math.max(34, width * 0.105);
+  scenery
+    .rect(0, fenceY, width, height * 0.025).fill(0x936b47)
+    .rect(0, fenceY + height * 0.11, width, height * 0.025).fill(0x936b47);
+  for (let x = 0; x <= width; x += postSpacing) {
     scenery
-      .rect(x, fenceY - height * 0.015, width * 0.018, height * 0.15)
-      .fill(0x9a6b48);
+      .rect(x, fenceY - height * 0.06, Math.max(8, width * 0.025), height * 0.21)
+      .fill(0xb1885d);
   }
-  scenery
-    .moveTo(0, horizon + height * 0.19)
-    .bezierCurveTo(width * 0.25, horizon + height * 0.14, width * 0.42, horizon + height * 0.24, width * 0.66, horizon + height * 0.18)
-    .bezierCurveTo(width * 0.83, horizon + height * 0.14, width * 0.91, horizon + height * 0.2, width, horizon + height * 0.16)
-    .lineTo(width, height)
-    .lineTo(0, height)
-    .closePath()
-    .fill(0xf6f7f2);
 }
 
-function createGrandpa() {
+function createGrandfather() {
   const figure = new Container();
-  addPolygon(figure, [
-    [-28, 0], [-24, -48], [-18, -69], [18, -69], [26, -48], [31, 0],
-  ], 0x53616a);
-  addPolygon(figure, [
-    [-29, -53], [-23, -66], [22, -66], [30, -52], [21, -32], [-23, -32],
-  ], 0x775342);
   figure.addChild(
-    new Graphics().ellipse(0, -80, 14, 17).fill(0xe5c6a4),
     new Graphics()
-      .ellipse(0, -94, 21, 7).fill(0x53616a)
-      .rect(-13, -91, 26, 5).fill(0x53616a),
+      .moveTo(-28, 0).lineTo(-23, -57).lineTo(-16, -77)
+      .lineTo(16, -77).lineTo(24, -55).lineTo(29, 0)
+      .closePath().fill(0x58674d),
     new Graphics()
-      .moveTo(-13, -76).bezierCurveTo(-10, -63, 10, -63, 13, -76)
-      .lineTo(8, -66).lineTo(-8, -66).closePath().fill(0xd7d8d1),
+      .moveTo(-25, -56).lineTo(-34, -35).lineTo(-26, -23)
+      .lineTo(-13, -38).lineTo(13, -38).lineTo(26, -23)
+      .lineTo(35, -36).lineTo(24, -57).closePath().fill(0x6c795e),
     new Graphics()
-      .roundRect(-20, -8, 15, 8, 2).fill(0x3c3936)
-      .roundRect(5, -8, 15, 8, 2).fill(0x3c3936),
+      .ellipse(0, -89, 15, 17).fill(0xd8b898)
+      .ellipse(-15, -87, 4, 9).fill(0xd8b898)
+      .ellipse(15, -87, 4, 9).fill(0xd8b898),
+    new Graphics()
+      .ellipse(0, -102, 24, 6).fill(0x8c704c)
+      .ellipse(0, -107, 12, 8).fill(0x9a7d56),
+    new Graphics()
+      .circle(-5, -91, 1.5).fill(0x463c34)
+      .circle(5, -91, 1.5).fill(0x463c34)
+      .moveTo(-4, -80).bezierCurveTo(0, -77, 4, -77, 7, -81)
+      .stroke({ color: 0x766052, width: 2, cap: "round" }),
+    new Graphics()
+      .roundRect(-19, -6, 15, 6, 2).fill(0x493a32)
+      .roundRect(5, -6, 15, 6, 2).fill(0x493a32),
   );
   return figure;
 }
 
 function createHen() {
-  const hen = new Container();
-  const body = new Graphics()
-    .ellipse(0, -31, 39, 27).fill(0xd9c4a0)
-    .ellipse(-20, -27, 17, 21).fill(0xe6d4b5);
-  const wing = new Graphics()
-    .ellipse(7, -30, 21, 14).fill(0xb69b77)
-    .moveTo(-4, -30).lineTo(8, -37).lineTo(18, -28)
-    .stroke({ color: 0x927c62, width: 2 });
-  const head = new Graphics()
-    .ellipse(24, -63, 14, 14).fill(0xe2ceb0)
-    .circle(30, -66, 2).fill(0x302d28)
-    .moveTo(36, -62).lineTo(47, -58).lineTo(36, -55).closePath().fill(0xd8914f)
-    .circle(19, -76, 3).fill(0xb34b3f)
-    .circle(24, -79, 3).fill(0xb34b3f)
-    .circle(29, -76, 3).fill(0xb34b3f);
-  const tail = new Graphics()
-    .moveTo(-31, -42).lineTo(-49, -55).lineTo(-43, -35)
-    .lineTo(-53, -29).lineTo(-31, -24).closePath().fill(0xcbb58f);
-  const legs = new Graphics()
-    .moveTo(-7, -10).lineTo(-9, 0).lineTo(-17, 3)
-    .moveTo(13, -10).lineTo(15, 0).lineTo(22, 3)
-    .stroke({ color: 0xc87d43, width: 4, cap: "round" });
-  hen.addChild(tail, body, wing, head, legs);
-  return hen;
+  const bird = new Container();
+  bird.addChild(
+    new Graphics()
+      .ellipse(-2, -31, 40, 28).fill(0xf3eee1)
+      .ellipse(-9, -27, 24, 15).fill(0xe2d6c3)
+      .ellipse(22, -57, 17, 18).fill(0xf3eee1)
+      .ellipse(21, -54, 11, 12).fill(0xe2d6c3),
+    new Graphics()
+      .ellipse(-36, -46, 11, 13).fill(0xf3eee1)
+      .ellipse(-43, -37, 10, 9).fill(0xf3eee1)
+      .ellipse(-35, -60, 9, 10).fill(0xf3eee1)
+      .ellipse(26, -77, 4, 8).fill(0xc84b3f)
+      .ellipse(19, -78, 4, 7).fill(0xc84b3f)
+      .ellipse(12, -75, 4, 6).fill(0xc84b3f),
+    new Graphics()
+      .moveTo(35, -57).lineTo(50, -52).lineTo(35, -47)
+      .closePath().fill(0xe5a33e)
+      .circle(27, -61, 2).fill(0x302b28),
+    new Graphics()
+      .moveTo(-13, -8).lineTo(-13, 0)
+      .moveTo(10, -8).lineTo(10, 0)
+      .stroke({ color: 0xc98e39, width: 3, cap: "round" })
+      .moveTo(-20, 0).lineTo(-8, 0)
+      .moveTo(4, 0).lineTo(16, 0)
+      .stroke({ color: 0xc98e39, width: 2, cap: "round" }),
+  );
+  return bird;
 }
 
 function createNest() {
-  const nest = new Graphics();
-  nest
-    .ellipse(0, 7, 75, 26).fill(0x8c5c32)
-    .ellipse(0, -1, 68, 23).fill(0xb47c42)
-    .ellipse(0, -8, 58, 16).fill(0x77502f);
-  for (let index = 0; index < 17; index += 1) {
-    const x = -61 + (index * 37) % 123;
-    const y = -14 + (index * 19) % 25;
-    nest
-      .moveTo(x, y)
-      .lineTo(x + 14, y - 5)
-      .stroke({ color: index % 2 ? 0xd7ac61 : 0xe0c17a, width: 3, cap: "round" });
+  const nest = new Container();
+  nest.addChild(
+    new Graphics()
+      .ellipse(0, 0, 89, 32).fill(0x9b6736)
+      .ellipse(0, -7, 75, 23).fill(0xd1a35a)
+      .ellipse(0, -12, 58, 15).fill(0x9c6a37),
+  );
+  const straw = new Graphics();
+  for (let index = 0; index < 19; index += 1) {
+    const angle = index * Math.PI / 19;
+    const x = Math.cos(angle) * 61;
+    const y = Math.sin(angle) * 16 - 8;
+    straw
+      .moveTo(x - 14, y + 3)
+      .lineTo(x + 13, y - 3)
+      .stroke({
+        color: index % 2 === 0 ? 0xe0b968 : 0xb58242,
+        width: 3,
+        cap: "round",
+      });
   }
-  nest
-    .ellipse(0, -7, 49, 12)
-    .fill({ color: 0x553b28, alpha: 0.8 });
+  nest.addChild(straw);
   return nest;
 }
 
 function createEgg() {
   const egg = new Container();
   const shell = new Graphics()
-    .ellipse(0, 0, 24, 33)
-    .fill(0xfff3d9)
-    .stroke({ color: 0xd5c3a6, width: 2 });
-  const shine = new Graphics()
-    .ellipse(-8, -10, 4, 9)
-    .fill({ color: 0xffffff, alpha: 0.8 });
-  egg.addChild(shell, shine);
-  return egg;
+    .ellipse(0, 0, 27, 36)
+    .fill(0xfff4db)
+    .ellipse(-8, -13, 7, 12)
+    .fill({ color: 0xffffff, alpha: 0.68 });
+  const crackLines = new Graphics()
+    .moveTo(-18, 12).lineTo(-8, 7).lineTo(-11, 17).lineTo(0, 12)
+    .moveTo(18, 9).lineTo(9, 5).lineTo(12, 16).lineTo(2, 12)
+    .stroke({ color: 0xb79761, width: 2, cap: "round", join: "round" });
+  egg.addChild(shell, crackLines);
+  crackLines.visible = false;
+  return { container: egg, shell, crackLines };
 }
 
-function createHatchling(kind) {
+function createHatchling(sleepy) {
   const chick = new Container();
   const body = new Graphics()
-    .ellipse(0, -17, kind === "grown" ? 30 : 21, kind === "grown" ? 27 : 20)
-    .fill(kind === "sleepy" ? 0xe0c579 : 0xf0d36f);
-  const head = new Graphics()
-    .ellipse(9, -44, kind === "grown" ? 20 : 15, kind === "grown" ? 19 : 14)
-    .fill(kind === "sleepy" ? 0xe0c579 : 0xf0d36f)
-    .moveTo(24, -43).lineTo(39, -38).lineTo(24, -34).closePath().fill(0xd98342);
-  const eyes = new Graphics();
-  if (kind === "sleepy") {
-    eyes
-      .moveTo(2, -48).lineTo(8, -46)
-      .moveTo(14, -48).lineTo(20, -46)
-      .stroke({ color: 0x4c4234, width: 2, cap: "round" });
+    .ellipse(0, -25, 25, 24).fill(0xffdf72)
+    .ellipse(4, -48, 17, 17).fill(0xffe98a)
+    .ellipse(-13, -24, 9, 7).fill(0xf5c84f)
+    .moveTo(19, -48).lineTo(32, -43).lineTo(19, -39)
+    .closePath().fill(0xe89438)
+    .ellipse(7, -67, 4, 6).fill(0xffdf72)
+    .ellipse(-1, -65, 4, 5).fill(0xffdf72);
+  if (sleepy) {
+    body
+      .moveTo(7, -49).lineTo(12, -47)
+      .moveTo(20, -49).lineTo(25, -47)
+      .stroke({ color: 0x554331, width: 2, cap: "round" });
   } else {
-    eyes
-      .circle(5, -48, 2).fill(0x352f28)
-      .circle(17, -48, 2).fill(0x352f28);
+    body
+      .circle(10, -50, 2).fill(0x332c27)
+      .circle(22, -50, 2).fill(0x332c27);
   }
-  const feet = new Graphics()
-    .moveTo(-8, 1).lineTo(-8, 8).lineTo(-17, 11)
-    .moveTo(10, 1).lineTo(10, 8).lineTo(19, 11)
-    .stroke({ color: 0xc87d43, width: 3, cap: "round" });
-  const wing = new Graphics()
-    .ellipse(-10, -15, 10, 7)
-    .fill(kind === "sleepy" ? 0xc5a75f : 0xd6b85f);
-  chick.addChild(body, wing, head, eyes, feet);
+  const shellPieces = new Graphics()
+    .moveTo(-33, -2).lineTo(-21, -27).lineTo(-14, -4).closePath().fill(0xf1dfbb)
+    .moveTo(17, -4).lineTo(28, -29).lineTo(36, -1).closePath().fill(0xf1dfbb);
+  chick.addChild(shellPieces, body);
   return chick;
 }
 
-function createBrokenShells(container) {
-  const shards = new Graphics();
-  addPolygon(shards, [
-    [-24, 20], [-31, 8], [-21, 11], [-17, 2], [-10, 14], [-13, 23],
-  ], 0xfff3d9);
-  addPolygon(shards, [
-    [21, 20], [28, 7], [18, 12], [13, 1], [7, 14], [12, 24],
-  ], 0xfff3d9);
-  container.addChild(shards);
-  return shards;
+function createAdultChicken() {
+  const chicken = new Container();
+  chicken.addChild(
+    new Graphics()
+      .ellipse(0, -33, 41, 31).fill(0xf3eee1)
+      .ellipse(26, -68, 20, 21).fill(0xf3eee1)
+      .ellipse(23, -64, 13, 13).fill(0xe4d8c4)
+      .ellipse(-41, -48, 11, 13).fill(0xf3eee1)
+      .ellipse(-48, -39, 10, 9).fill(0xf3eee1)
+      .ellipse(-40, -62, 9, 10).fill(0xf3eee1)
+      .ellipse(30, -91, 5, 9).fill(0xc84b3f)
+      .ellipse(21, -92, 5, 8).fill(0xc84b3f)
+      .ellipse(12, -88, 5, 7).fill(0xc84b3f)
+      .moveTo(45, -69).lineTo(62, -63).lineTo(45, -57)
+      .closePath().fill(0xe5a33e)
+      .circle(35, -72, 2.5).fill(0x302b28),
+    new Graphics()
+      .moveTo(-13, -6).lineTo(-13, 12)
+      .moveTo(12, -6).lineTo(12, 12)
+      .stroke({ color: 0xc98e39, width: 4, cap: "round" })
+      .moveTo(-22, 12).lineTo(-7, 12)
+      .moveTo(4, 12).lineTo(20, 12)
+      .stroke({ color: 0xc98e39, width: 3, cap: "round" }),
+  );
+  return chicken;
 }
 
 export function createStage3({
+  onHome,
   onResult,
   resultActionLabel = "もう一度",
 } = {}) {
@@ -308,22 +318,16 @@ export function createStage3({
   return {
     mount(app) {
       const scenery = new Graphics();
-      const grandpa = createGrandpa();
+      const grandfather = createGrandfather();
       const nest = createNest();
-      const egg = createEgg();
       const hen = createHen();
-      const hatchling = createHatchling("happy");
-      const sleepyChick = createHatchling("sleepy");
-      const grownChicken = createHen();
-      const brokenShells = new Container();
-      createBrokenShells(brokenShells);
-      brokenShells.visible = false;
-      hatchling.visible = false;
-      sleepyChick.visible = false;
-      grownChicken.visible = false;
-      const speechBubble = new Graphics();
+      const eggVisual = createEgg();
+      const livelyChick = createHatchling(false);
+      const sleepyChick = createHatchling(true);
+      const grownChicken = createAdultChicken();
+      const bubble = new Graphics();
       const prompt = createText("", {
-        fill: 0x3e3730,
+        fill: 0x3c3028,
         fontFamily: "sans-serif",
         fontSize: 17,
         fontWeight: "700",
@@ -342,7 +346,7 @@ export function createStage3({
       const remark = createText("", {
         fill: 0xffd791,
         fontFamily: "sans-serif",
-        fontSize: 21,
+        fontSize: 20,
         fontWeight: "700",
       });
       const button = new Graphics();
@@ -352,12 +356,19 @@ export function createStage3({
         fontSize: 18,
         fontWeight: "700",
       });
+      const homeButton = new Graphics();
+      const homeLabel = createText("ホームへ", {
+        fill: 0x111722,
+        fontFamily: "sans-serif",
+        fontSize: 16,
+        fontWeight: "700",
+      });
       let activePointerId = null;
       let spaceHeld = false;
       let spaceStarted = false;
       let resultSubmitted = false;
-      let layoutMetrics;
-      let presentationStartedAt;
+      let metrics;
+      const enteredAt = Date.now();
 
       function handleResultAction() {
         if (game.getSnapshot().phase !== "result") {
@@ -391,27 +402,31 @@ export function createStage3({
           return;
         }
         activePointerId = null;
-        if (game.stop()) {
-          presentationStartedAt = Date.now();
-        }
+        game.stop();
       }
 
       button.on("pointerup", releasePointer);
       button.on("pointerupoutside", releasePointer);
       button.on("pointerout", releasePointer);
       button.on("pointercancel", releasePointer);
+      homeButton.eventMode = "static";
+      homeButton.cursor = "pointer";
+      homeButton.on("pointerdown", () => {
+        if (!onResult && game.getSnapshot().phase === "result") {
+          onHome?.();
+        }
+      });
 
       app.stage.addChild(
         scenery,
         nest,
         hen,
-        egg,
-        brokenShells,
-        hatchling,
+        eggVisual.container,
+        livelyChick,
         sleepyChick,
         grownChicken,
-        grandpa,
-        speechBubble,
+        grandfather,
+        bubble,
         prompt,
         resultPanel,
         resultTimes,
@@ -419,162 +434,173 @@ export function createStage3({
         remark,
         button,
         buttonLabel,
+        homeButton,
+        homeLabel,
       );
+
+      function layout() {
+        const { width, height } = app.renderer;
+        metrics = { width, height };
+        createFarmyard(scenery, width, height);
+
+        const scale = Math.min(1, width / 430, height / 620);
+        grandfather.scale.set(scale);
+        grandfather.position.set(width * 0.15, height * 0.72);
+        nest.position.set(width * 0.53, height * 0.79);
+        hen.scale.set(scale);
+        hen.position.set(width * 0.68, height * 0.78);
+        eggVisual.container.scale.set(scale);
+        eggVisual.container.position.set(width * 0.53, height * 0.735);
+        livelyChick.scale.set(scale);
+        livelyChick.position.set(width * 0.53, height * 0.755);
+        sleepyChick.scale.set(scale);
+        sleepyChick.position.set(width * 0.53, height * 0.755);
+        grownChicken.scale.set(scale * 0.92);
+        grownChicken.position.set(width * 0.53, height * 0.78);
+
+        const bubbleWidth = Math.min(width - 26, width * 0.62, 270);
+        bubble.clear()
+          .roundRect(-bubbleWidth / 2, -25, bubbleWidth, 50, 12)
+          .fill(0xf2e5cb)
+          .stroke({ color: 0x977d5b, width: 2 })
+          .moveTo(-bubbleWidth / 2 + 28, 22)
+          .lineTo(-bubbleWidth / 2 + 12, 38)
+          .lineTo(-bubbleWidth / 2 + 50, 22)
+          .closePath()
+          .fill(0xf2e5cb)
+          .stroke({ color: 0x977d5b, width: 2 });
+        bubble.position.set(width * 0.46, height * 0.30);
+        prompt.position.copyFrom(bubble.position);
+        prompt.style.fontSize = Math.min(17, width * 0.043);
+
+        resultPanel.clear()
+          .roundRect(-Math.min(width - 20, 400) / 2, -39, Math.min(width - 20, 400), 78, 14)
+          .fill({ color: 0x243349, alpha: 0.89 })
+          .stroke({ color: 0x8895a4, alpha: 0.8, width: 1 });
+        resultPanel.position.set(width / 2, height * 0.72);
+        resultTimes.position.set(width / 2, height * 0.665);
+        resultDifference.position.set(width / 2, height * 0.71);
+        remark.position.set(width / 2, height * 0.755);
+        resultTimes.style.fontSize = Math.min(17, width * 0.04);
+        resultDifference.style.fontSize = Math.min(16, width * 0.038);
+        remark.style.fontSize = Math.min(20, width * 0.048);
+        drawState(game.getSnapshot());
+      }
+
+      function updateScene(snapshot, now) {
+        const isWarming = snapshot.phase === "warming";
+        const isPresenting = snapshot.phase === "presenting";
+        const isResult = snapshot.phase === "result";
+        const warmth = isWarming
+          ? Math.min(snapshot.elapsedSeconds / snapshot.targetSeconds, 1)
+          : 0;
+        const wiggle = isWarming
+          ? warmth * 0.14 * Math.sin(snapshot.elapsedSeconds * (9 + warmth * 13))
+          : 0;
+        eggVisual.container.rotation = wiggle;
+        eggVisual.container.position.x = metrics.width * 0.53
+          + (isWarming ? Math.sin(snapshot.elapsedSeconds * 16) * warmth * 3 : 0);
+
+        const presentation = isPresenting
+          ? snapshot.presentationProgress
+          : isResult
+            ? 1
+            : 0;
+        const henTargetX = isWarming
+          ? metrics.width * 0.54
+          : isPresenting || isResult
+            ? metrics.width * 0.69
+            : metrics.width * 0.68;
+        const henTargetY = isWarming
+          ? metrics.height * 0.79
+          : metrics.height * 0.78 - presentation * metrics.height * 0.035;
+        const entrance = Math.min((now - enteredAt) / 550, 1);
+        const easedEntrance = entrance * entrance * (3 - 2 * entrance);
+        const henStartX = metrics.width * 0.92;
+        hen.position.set(
+          henStartX + (henTargetX - henStartX) * easedEntrance,
+          henTargetY,
+        );
+        hen.scale.set(
+          (isWarming ? 0.82 : 1) * Math.min(1, metrics.width / 430, metrics.height / 620),
+          (isWarming ? 0.78 : 1) * Math.min(1, metrics.width / 430, metrics.height / 620),
+        );
+
+        const outcomeType = snapshot.outcome?.type;
+        const revealResult = isResult || (isPresenting && presentation > 0.38);
+        const isHatched = revealResult && (outcomeType === "lively" || outcomeType === "sleepy");
+        const isGrown = revealResult && outcomeType === "grown";
+        eggVisual.container.visible = !isHatched && !isGrown;
+        eggVisual.crackLines.visible = isPresenting && presentation > 0.25 && outcomeType !== "early";
+        livelyChick.visible = isHatched && outcomeType === "lively";
+        sleepyChick.visible = isHatched && outcomeType === "sleepy";
+        grownChicken.visible = isGrown;
+        livelyChick.scale.set(Math.min(1, metrics.width / 430, metrics.height / 620) * Math.max(0.25, presentation));
+        sleepyChick.scale.set(Math.min(1, metrics.width / 430, metrics.height / 620) * Math.max(0.25, presentation));
+        grownChicken.scale.set(Math.min(1, metrics.width / 430, metrics.height / 620) * 0.92 * Math.max(0.25, presentation));
+
+        if (isPresenting && snapshot.presentationProgress >= 1) {
+          game.completePresentation();
+        }
+      }
 
       function drawState(snapshot) {
         const isReady = snapshot.phase === "ready";
         const isWarming = snapshot.phase === "warming";
         const isPresenting = snapshot.phase === "presenting";
         const isResult = snapshot.phase === "result";
-        const showPrompt = isReady || isWarming;
         prompt.text = isReady
-          ? `${snapshot.targetSeconds}秒あたためたら、かえるぞい`
-          : "もうすぐかえるかのう…";
-        speechBubble.visible = showPrompt;
-        prompt.visible = showPrompt;
+          ? `${snapshot.targetSeconds}秒あたためたら、かえるでな`
+          : "もうすぐ生まれるかのう…";
+        bubble.visible = isReady || isWarming;
+        prompt.visible = bubble.visible;
         buttonLabel.text = isReady
           ? "押し続けて温める"
           : isWarming
             ? "離して結果を見る"
             : isPresenting
-              ? "誕生中…"
-              : resultActionLabel;
+              ? "卵がかえるところ…"
+              : onResult
+                ? resultActionLabel
+                : "もう一度";
+        homeButton.visible = isResult && !onResult && Boolean(onHome);
+        homeLabel.visible = homeButton.visible;
         resultPanel.visible = isResult;
         resultTimes.visible = isResult;
         resultDifference.visible = isResult;
         remark.visible = isResult;
+
         if (isResult) {
           const sign = snapshot.difference < 0 ? "-" : "+";
           resultTimes.text =
             `目標 ${snapshot.targetSeconds.toFixed(2)}秒　実際 ${snapshot.elapsedSeconds.toFixed(2)}秒`;
           resultDifference.text =
             `差 ${sign}${Math.abs(snapshot.difference).toFixed(2)}秒`;
-          remark.text = snapshot.result.remark;
+          remark.text = snapshot.outcome.remark;
         }
-      }
 
-      function layout() {
-        const { width, height } = app.renderer;
-        layoutMetrics = { width, height };
-        drawFarm(scenery, width, height);
-        const scale = Math.min(1, width / 420, height / 620);
-        const groundY = height * 0.78;
-        grandpa.scale.set(scale);
-        grandpa.position.set(width * 0.16, groundY);
-        nest.position.set(width * 0.51, groundY - 5);
-        egg.position.set(width * 0.51, groundY - 40);
-        egg.scale.set(scale);
-        brokenShells.position.set(width * 0.51, groundY - 40);
-        brokenShells.scale.set(scale);
-        hatchling.position.set(width * 0.51, groundY - 16);
-        hatchling.scale.set(scale);
-        sleepyChick.position.set(width * 0.51, groundY - 16);
-        sleepyChick.scale.set(scale);
-        grownChicken.position.set(width * 0.51, groundY - 8);
-        grownChicken.scale.set(scale * 1.35);
-        hen.scale.set(scale);
-        hen.position.set(width * 0.74, groundY);
-        const bubbleWidth = Math.min(width - 28, width * 0.62, 260);
-        speechBubble.clear()
-          .roundRect(-bubbleWidth / 2, -24, bubbleWidth, 48, 12)
-          .fill(0xf2e4c9)
-          .stroke({ color: 0x9b896d, width: 2 })
-          .moveTo(-bubbleWidth / 2 + 25, 22)
-          .lineTo(-bubbleWidth / 2 + 10, 36)
-          .lineTo(-bubbleWidth / 2 + 48, 22)
-          .closePath()
-          .fill(0xf2e4c9)
-          .stroke({ color: 0x9b896d, width: 2 });
-        speechBubble.position.set(width * 0.40, height * 0.29);
-        prompt.position.copyFrom(speechBubble.position);
-        prompt.style.fontSize = Math.min(17, width * 0.043);
-        resultPanel.clear()
-          .roundRect(-Math.min(width - 20, 400) / 2, -39, Math.min(width - 20, 400), 78, 14)
-          .fill({ color: 0x17243a, alpha: 0.88 })
-          .stroke({ color: 0x718198, alpha: 0.7, width: 1 });
-        resultPanel.position.set(width / 2, height * 0.38);
-        resultTimes.position.set(width / 2, height * 0.34);
-        resultDifference.position.set(width / 2, height * 0.38);
-        remark.position.set(width / 2, height * 0.42);
-        resultTimes.style.fontSize = Math.min(17, width * 0.04);
-        resultDifference.style.fontSize = Math.min(16, width * 0.038);
-        remark.style.fontSize = Math.min(21, width * 0.05);
-        button.position.set(width / 2, height - 38);
+        const { width, height } = metrics ?? {
+          width: app.renderer.width,
+          height: app.renderer.height,
+        };
+        const split = isResult && !onResult && onHome;
+        const compactWidth = Math.min(144, (width - 36) / 2);
+        const buttonWidth = isResult && split
+          ? compactWidth
+          : Math.min(264, width - 32);
+        const offset = split ? compactWidth / 2 + 8 : 0;
+        button.position.set(width / 2 - offset, height - 38);
         buttonLabel.position.copyFrom(button.position);
+        homeButton.position.set(width / 2 + offset, height - 38);
+        homeLabel.position.copyFrom(homeButton.position);
         button.clear()
-          .roundRect(-Math.min(264, width - 32) / 2, -25, Math.min(264, width - 32), 50, 25)
+          .roundRect(-buttonWidth / 2, -25, buttonWidth, 50, 25)
           .fill(0xffd791)
           .stroke({ color: 0xffe6bd, width: 2 });
-        drawState(game.getSnapshot());
-        updateScene(game.getSnapshot(), Date.now());
-      }
-
-      function updateScene(snapshot, now) {
-        const isWarming = snapshot.phase === "warming";
-        const isPresenting = snapshot.phase === "presenting";
-        const progress = snapshot.warmth;
-        const shakeAmount = isWarming ? progress * 8 : 0;
-        egg.position.x = layoutMetrics.width * 0.51
-          + Math.sin(now / 53) * shakeAmount;
-        egg.position.y = layoutMetrics.height * 0.78 - 40
-          + Math.sin(now / 39) * shakeAmount * 0.42;
-        egg.rotation = isWarming
-          ? Math.sin(now / 47) * progress * 0.24
-          : 0;
-
-        hen.visible = !isPresenting && snapshot.phase !== "result";
-        if (isWarming) {
-          hen.visible = true;
-          hen.position.set(layoutMetrics.width * 0.51, layoutMetrics.height * 0.78 + 2);
-          hen.scale.set(Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620) * 0.82);
-        } else {
-          hen.position.set(layoutMetrics.width * 0.74, layoutMetrics.height * 0.78);
-          hen.scale.set(Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620));
-        }
-
-        const resultVisible = isPresenting || snapshot.phase === "result";
-        egg.visible = !resultVisible || snapshot.result.kind === "egg";
-        brokenShells.visible = resultVisible
-          && (snapshot.result.kind === "happy" || snapshot.result.kind === "sleepy");
-        hatchling.visible = resultVisible && snapshot.result.kind === "happy";
-        sleepyChick.visible = resultVisible && snapshot.result.kind === "sleepy";
-        grownChicken.visible = resultVisible && snapshot.result.kind === "grown";
-
-        if (isPresenting) {
-          const presentationProgress = Math.min(
-            (now - presentationStartedAt) / presentationDuration,
-            1,
-          );
-          const rise = presentationProgress * presentationProgress
-            * (3 - 2 * presentationProgress);
-          hen.visible = true;
-          hen.position.set(
-            layoutMetrics.width * (0.51 + 0.23 * rise),
-            layoutMetrics.height * (0.78 + 2 - 18 * rise),
-          );
-          hen.scale.set(Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620));
-          const revealScale = Math.min(1, rise * 1.4);
-          hatchling.scale.set(
-            Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620) * revealScale,
-          );
-          sleepyChick.scale.set(
-            Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620) * revealScale,
-          );
-          grownChicken.scale.set(
-            Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620)
-              * 1.35 * revealScale,
-          );
-          if (presentationProgress >= 1) {
-            game.completePresentation();
-          }
-        } else if (snapshot.phase === "result") {
-          hen.visible = false;
-          hatchling.scale.set(Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620));
-          sleepyChick.scale.set(Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620));
-          grownChicken.scale.set(
-            Math.min(1, layoutMetrics.width / 420, layoutMetrics.height / 620) * 1.35,
-          );
-        }
+        homeButton.clear()
+          .roundRect(-compactWidth / 2, -25, compactWidth, 50, 25)
+          .fill(0xffd791)
+          .stroke({ color: 0xffe6bd, width: 2 });
       }
 
       const onKeyDown = (event) => {
@@ -602,9 +628,7 @@ export function createStage3({
         spaceHeld = false;
         if (spaceStarted) {
           spaceStarted = false;
-          if (game.stop()) {
-            presentationStartedAt = Date.now();
-          }
+          game.stop();
         }
       };
 
@@ -613,17 +637,36 @@ export function createStage3({
         spaceHeld = false;
         spaceStarted = false;
         activePointerId = null;
-        if (shouldStop && game.stop()) {
-          presentationStartedAt = Date.now();
+        if (shouldStop) {
+          game.stop();
         }
       };
+
+      app.stage.addChild(
+        scenery,
+        nest,
+        hen,
+        eggVisual.container,
+        livelyChick,
+        sleepyChick,
+        grownChicken,
+        grandfather,
+        bubble,
+        prompt,
+        resultPanel,
+        resultTimes,
+        resultDifference,
+        remark,
+        button,
+        buttonLabel,
+        homeButton,
+        homeLabel,
+      );
 
       layout();
       game.subscribe(drawState);
       app.renderer.on("resize", layout);
-      const tick = () => {
-        updateScene(game.getSnapshot(), Date.now());
-      };
+      const tick = () => updateScene(game.getSnapshot(), Date.now());
       app.ticker.add(tick);
       document.addEventListener("keydown", onKeyDown);
       document.addEventListener("keyup", onKeyUp);
