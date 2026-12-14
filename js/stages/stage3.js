@@ -256,7 +256,7 @@ function createEgg() {
   return { container: egg, shell, crackLines };
 }
 
-function createHatchling(sleepy) {
+export function createHatchling(sleepy, { includeShellPieces = true } = {}) {
   const chick = new Container();
   const body = new Graphics()
     .ellipse(0, -25, 25, 24).fill(0xffdf72)
@@ -276,10 +276,13 @@ function createHatchling(sleepy) {
       .circle(10, -50, 2).fill(0x332c27)
       .circle(22, -50, 2).fill(0x332c27);
   }
-  const shellPieces = new Graphics()
-    .moveTo(-33, -2).lineTo(-21, -27).lineTo(-14, -4).closePath().fill(0xf1dfbb)
-    .moveTo(17, -4).lineTo(28, -29).lineTo(36, -1).closePath().fill(0xf1dfbb);
-  chick.addChild(shellPieces, body);
+  if (includeShellPieces) {
+    const shellPieces = new Graphics()
+      .moveTo(-33, -2).lineTo(-21, -27).lineTo(-14, -4).closePath().fill(0xf1dfbb)
+      .moveTo(17, -4).lineTo(28, -29).lineTo(36, -1).closePath().fill(0xf1dfbb);
+    chick.addChild(shellPieces);
+  }
+  chick.addChild(body);
   return chick;
 }
 

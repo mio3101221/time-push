@@ -170,7 +170,7 @@ function createWaitress() {
   return figure;
 }
 
-function createOkonomiyaki() {
+export function createOkonomiyaki() {
   const food = new Container();
   const outer = new Graphics();
   const cookedBand = new Graphics();
@@ -208,29 +208,18 @@ function createOkonomiyaki() {
     .ellipse(28, 13, 34, 15).fill(0x1d130f)
     .ellipse(9, -29, 17, 8).fill(0x392217);
 
+  drawWavyLayer(toppings, 77, 38, 0x621c16);
   toppings
-    .moveTo(-83, -12)
-    .bezierCurveTo(-58, -22, -43, 3, -18, -12)
-    .bezierCurveTo(1, -22, 19, 3, 42, -11)
-    .bezierCurveTo(58, -20, 72, -12, 84, -19)
-    .lineTo(84, -5)
-    .bezierCurveTo(68, 3, 58, -7, 42, 3)
-    .bezierCurveTo(18, 18, 4, -5, -18, 4)
-    .bezierCurveTo(-42, 17, -60, -4, -81, 3)
-    .closePath()
-    .fill(0x621c16)
-    .moveTo(-74, -8)
-    .bezierCurveTo(-48, -20, -38, 1, -14, -10)
-    .bezierCurveTo(10, -20, 20, 2, 45, -11)
-    .stroke({ color: 0xfbe8a6, width: 7, cap: "round", join: "round" })
-    .moveTo(-73, 7)
-    .bezierCurveTo(-50, -4, -34, 15, -12, 6)
-    .bezierCurveTo(10, -4, 29, 16, 50, 5)
+    .moveTo(-72, -28)
+    .bezierCurveTo(-44, -43, -10, -14, 72, -30)
+    .bezierCurveTo(54, -10, 14, -20, -72, -8)
+    .bezierCurveTo(-48, 12, 20, -7, 72, 8)
+    .bezierCurveTo(44, 30, -12, 14, -68, 30)
     .stroke({ color: 0xfbe8a6, width: 7, cap: "round", join: "round" });
 
-  for (let index = 0; index < 38; index += 1) {
-    const x = ((index * 47) % 157) - 78;
-    const y = ((index * 31) % 67) - 33;
+  for (let index = 0; index < 58; index += 1) {
+    const x = ((index * 47) % 145) - 72;
+    const y = ((index * 31) % 61) - 30;
     const color = index % 2 === 0 ? 0x2f6b3a : 0x6e9b3c;
     toppings.rect(x, y, 3 + (index % 2), 4).fill(color);
   }
