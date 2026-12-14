@@ -350,42 +350,70 @@ export const TEXT_CONFIG = {
       maxFontSize: 36, // 評価画面の「あたため評価」の最大文字サイズ
       widthRatio: 0.09, // 評価画面の「あたため評価」の幅に応じた文字サイズ
       xRatio: 0.5, // 評価画面の「あたため評価」の横位置
-      yRatio: 0.12, // 評価画面の「あたため評価」の縦位置
+      yRatio: 0.1, // 評価画面の「あたため評価」の縦位置
     },
-    rows: {
-      color: 0xf5f2ec, // 評価画面の各ラウンド詳細の文字色
+    cards: {
+      detailColor: 0xf5f2ec, // 評価画面のカード内詳細の文字色
       fontFamily: "sans-serif",
-      fontSize: 15, // 評価画面の各ラウンド詳細の初期文字サイズ
-      lineHeight: 20, // 評価画面の各ラウンド詳細の初期行間
-      minFontSize: 9, // 評価画面の各ラウンド詳細の最小文字サイズ
-      maxFontSize: 15, // 評価画面の各ラウンド詳細の最大文字サイズ
-      widthRatio: 0.041, // 評価画面の各ラウンド詳細の幅に応じた文字サイズ
-      rowGapFontRatio: 0.23, // 評価画面の各ラウンド詳細の行間に応じた文字サイズ
-      maxLineHeight: 18, // 評価画面の各ラウンド詳細の最大行間
-      lineHeightRowGapRatio: 0.29, // 評価画面の各ラウンド詳細の行間に応じた行送り
-      xRatio: 0.5, // 評価画面の各ラウンド詳細の横位置
-      startYRatio: 0.22, // 評価画面の最初のラウンド詳細の縦位置
-      rowGapMax: 64, // 評価画面のラウンド詳細同士の最大間隔
-      availableHeightRatio: 0.38, // 評価画面のラウンド一覧に使う高さの割合
+      detailFontSize: 12, // 評価画面のカード内詳細の初期文字サイズ
+      detailMaxFontSize: 13, // 評価画面のカード内詳細の最大文字サイズ
+      detailWidthRatio: 0.034, // 評価画面のカード内詳細の幅に応じた文字サイズ
+      detailFontHeightRatio: 0.2, // 評価画面のカード内詳細の文字サイズをカード一覧の高さに合わせる割合
+      labelColor: 0xf5f2ec, // 評価画面のカード内ラウンド名の文字色
+      labelFontSize: 12, // 評価画面のカード内ラウンド名の初期文字サイズ
+      labelMaxFontSize: 13, // 評価画面のカード内ラウンド名の最大文字サイズ
+      labelWidthRatio: 0.034, // 評価画面のカード内ラウンド名の幅に応じた文字サイズ
+      scoreFontSize: 24, // 評価画面のカード内点数の初期文字サイズ
+      scoreMaxFontSize: 30, // 評価画面のカード内点数の最大文字サイズ
+      scoreWidthRatio: 0.075, // 評価画面のカード内点数の幅に応じた文字サイズ
+      scoreColorGold: 0xffd36b, // 90点以上の点数色
+      scoreColorOrange: 0xffa45b, // 60点以上の点数色
+      scoreColorGray: 0xd9dce2, // 30点以上の点数色
+      scoreColorBlue: 0x8292aa, // 30点未満の点数色
+      goldThreshold: 90, // 金色で表示する点数の下限
+      orangeThreshold: 60, // 明るい橙色で表示する点数の下限
+      grayThreshold: 30, // うすい灰色で表示する点数の下限
+      cardFill: 0x35445a, // 評価画面のラウンドカードの塗り色
+      cardBorder: 0x68788d, // 評価画面のラウンドカードの枠色
+      cardHorizontalInset: 14, // 評価画面のラウンドカード左右の画面余白
+      cardCornerRadius: 10, // 評価画面のラウンドカードの角丸半径
+      cardStartYRatio: 0.16, // 評価画面の最初のカードの縦位置
+      cardAreaHeightRatio: 0.39, // 評価画面のカード一覧に使う高さの割合
+      cardMaxHeight: 64, // 評価画面のカードの最大高さ
+      iconAreaWidth: 60, // 評価画面のカード内アイコンの横幅
+      iconInset: 6, // 評価画面のアイコンとカード端の間隔
+      contentRightInset: 12, // 評価画面のカード内文字と右端の間隔
+      scoreHeightRatio: 0.4, // 評価画面のカード内点数の高さをカードに合わせる割合
+      scoreYRatio: 0.2, // 評価画面のカード内点数の縦位置
+      detailsYRatio: 0.75, // 評価画面のカード内時間詳細の縦位置
+      progressHeight: 4, // 評価画面のカード下の得点バーの高さ
+      progressGap: 2, // 評価画面のカードと得点バーの間隔
+      progressInsetX: 8, // 評価画面の得点バー左右の余白
+      progressTrackColor: 0x202c3d, // 評価画面の得点バーの背景色
     },
     total: {
       color: 0xffd791, // 評価画面の合計点の文字色
       fontFamily: "sans-serif",
-      fontSize: 22, // 評価画面の合計点の初期文字サイズ
-      maxFontSize: 23, // 評価画面の合計点の最大文字サイズ
-      widthRatio: 0.058, // 評価画面の合計点の幅に応じた文字サイズ
+      fontSize: 30, // 評価画面の合計点の初期文字サイズ
+      maxFontSize: 34, // 評価画面の合計点の最大文字サイズ
+      widthRatio: 0.09, // 評価画面の合計点の幅に応じた文字サイズ
       xRatio: 0.5, // 評価画面の合計点の横位置
-      maxYRatio: 0.66, // 評価画面の合計点の縦位置の上限
-      afterRowsGap: 8, // 評価画面のラウンド一覧と合計点の間隔
+      yRatio: 0.59, // 評価画面の合計点の縦位置
+      countUpDuration: 1500, // 評価画面の合計点のカウントアップ時間
     },
     rank: {
-      color: 0xfff4d8, // 評価画面の称号の文字色
+      color: 0xc8352b, // 評価画面の判子風称号の朱色
+      textColor: 0xfff4d8, // 評価画面の判子風称号の文字色
       fontFamily: '"Yuji Boku", serif',
-      fontSize: 30, // 評価画面の称号の初期文字サイズ
-      maxFontSize: 32, // 評価画面の称号の最大文字サイズ
-      widthRatio: 0.08, // 評価画面の称号の幅に応じた文字サイズ
       xRatio: 0.5, // 評価画面の称号の横位置
-      yOffset: 40, // 評価画面の合計点から称号までの間隔
+      rotation: -8 * Math.PI / 180, // 評価画面の判子風称号の傾き
+      stampWidthRatio: 0.62, // 評価画面の判子風称号枠の幅を画面幅に合わせる割合
+      stampMaxWidth: 240, // 評価画面の判子風称号枠の最大幅
+      stampMinHeight: 32, // 評価画面の判子風称号枠の最小高さ
+      stampMaxHeight: 64, // 評価画面の判子風称号枠の最大高さ
+      stampTextInsetX: 16, // 評価画面の判子風称号の左右余白
+      stampGap: 3, // 評価画面の判子風称号と合計点・ボタンの最小間隔
+      stampDuration: 300, // 評価画面の判子風称号が押される演出時間
     },
     buttonLabel: {
       color: 0x3e2830, // 評価画面の「もう一度挑戦」「ホームへ」の文字色
