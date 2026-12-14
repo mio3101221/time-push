@@ -5,9 +5,9 @@ import { createStage4 } from "./stage4.js";
 
 const stageDefinitions = [
   { number: 1, name: "将軍の草履", roundTitle: "草履あたため", create: createStage1 },
-  { number: 2, name: "お好み焼き", roundTitle: "お好み焼き", create: createStage2 },
+  { number: 2, name: "お好み焼きあたため", roundTitle: "お好み焼きあたため", create: createStage2 },
   { number: 3, name: "卵", roundTitle: "卵あたため", create: createStage3 },
-  { number: 4, name: "場をあたためる", roundTitle: "乾杯の挨拶", create: createStage4 },
+  { number: 4, name: "乾杯の場あたため", roundTitle: "乾杯の場あたため", create: createStage4 },
 ];
 
 const stageFactories = new Map(stageDefinitions.map((definition) => [
