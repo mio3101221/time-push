@@ -241,6 +241,85 @@ export const TEXT_CONFIG = {
       textInsetX: 24, // ステージ3のボタン内側に残す文字の左右の余白
     },
   },
+  stage4: {
+    prompt: {
+      color: 0x392b27, // ステージ4のお題の文字色
+      fontFamily: "sans-serif",
+      fontSize: 17, // ステージ4のお題の初期文字サイズ
+      maxFontSize: 18, // ステージ4のお題の最大文字サイズ
+      widthRatio: 0.045, // ステージ4のお題の幅に応じた文字サイズ
+      lineHeight: 22, // ステージ4のお題の行送り
+      xRatio: 0.5, // ステージ4のお題の横位置
+      yRatio: 0.25, // ステージ4のお題の縦位置
+      bubbleWidthRatio: 0.92, // ステージ4のお題の吹き出し幅の画面比
+      bubbleMaxWidth: 380, // ステージ4のお題の吹き出しの最大幅
+      bubbleHeight: 76, // ステージ4のお題の吹き出しの高さ
+      textInsetX: 24, // ステージ4のお題の吹き出し内側に残す文字の左右の余白
+    },
+    toast: {
+      color: 0xfff0c4, // ステージ4の乾杯演出の文字色
+      fontFamily: "sans-serif",
+      fontSize: 24, // ステージ4の乾杯演出の文字サイズ
+      maxFontSize: 32, // ステージ4の乾杯演出の最大文字サイズ
+      widthRatio: 0.08, // ステージ4の乾杯演出の幅に応じた文字サイズ
+      shadowBlur: 4, // ステージ4の乾杯演出の文字影のぼかし幅
+      shadowDistance: 2, // ステージ4の乾杯演出の文字影のずらし幅
+      xRatio: 0.5, // ステージ4の乾杯演出の横位置
+      yRatio: 0.32, // ステージ4の乾杯演出の縦位置
+    },
+    resultTimes: {
+      color: 0xf5f2ec, // ステージ4結果画面の目標・実際の時間の文字色
+      fontFamily: "sans-serif",
+      fontSize: 16, // ステージ4結果画面の目標・実際の時間の初期文字サイズ
+      maxFontSize: 17, // ステージ4結果画面の目標・実際の時間の最大文字サイズ
+      widthRatio: 0.043, // ステージ4結果画面の目標・実際の時間の幅に応じた文字サイズ
+      xRatio: 0.5, // ステージ4結果画面の目標・実際の時間の横位置
+    },
+    resultDifference: {
+      color: 0xb5bfce, // ステージ4結果画面の差の文字色
+      fontFamily: "sans-serif",
+      fontSize: 16, // ステージ4結果画面の差の初期文字サイズ
+      maxFontSize: 16, // ステージ4結果画面の差の最大文字サイズ
+      widthRatio: 0.04, // ステージ4結果画面の差の幅に応じた文字サイズ
+      xRatio: 0.5, // ステージ4結果画面の差の横位置
+    },
+    remark: {
+      color: 0xffd791, // ステージ4結果画面の幹事の一言の文字色
+      fontFamily: "sans-serif",
+      fontSize: 19, // ステージ4結果画面の幹事の一言の初期文字サイズ
+      maxFontSize: 21, // ステージ4結果画面の幹事の一言の最大文字サイズ
+      widthRatio: 0.05, // ステージ4結果画面の幹事の一言の幅に応じた文字サイズ
+      fontWeight: "700",
+      xRatio: 0.5, // ステージ4結果画面の幹事の一言の横位置
+    },
+    resultPanel: {
+      height: 104, // ステージ4の結果枠の高さ
+      centerYRatio: 0.72, // ステージ4の結果枠の縦位置
+      bottomGap: 8, // ステージ4の結果枠と操作ボタンの間隔
+      textInsetX: 24, // ステージ4結果文字の左右の余白
+      timesOffsetY: -34, // ステージ4結果枠内の目標・実際の時間の縦位置
+      differenceOffsetY: -7, // ステージ4結果枠内の差の縦位置
+      remarkOffsetY: 28, // ステージ4結果枠内の幹事の一言の縦位置
+    },
+    buttonLabel: {
+      color: 0x111722, // ステージ4の操作・結果ボタンの文字色
+      fontFamily: "sans-serif",
+      fontSize: 18, // ステージ4の操作・結果ボタンの文字サイズ
+      fontWeight: "700",
+    },
+    homeButtonLabel: {
+      color: 0x111722, // ステージ4の「ホームへ」ボタンの文字色
+      fontFamily: "sans-serif",
+      fontSize: 16, // ステージ4の「ホームへ」ボタンの文字サイズ
+      fontWeight: "700",
+    },
+    button: {
+      xRatio: 0.5, // ステージ4の操作・結果ボタン文字の横位置
+      yOffset: 38, // ステージ4の操作・結果ボタン文字の下端からの配置位置
+      splitGap: 8, // ステージ4で「次へ」と「ホームへ」を並べる間隔
+      textInsetX: 24, // ステージ4のボタン内側に残す文字の左右の余白
+    },
+  },
   roundIntro: {
     number: {
       color: 0xffd791, // ROUND番号の文字色
