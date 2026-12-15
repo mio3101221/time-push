@@ -239,43 +239,6 @@ function createMammoth() {
   return mammoth;
 }
 
-function createBird() {
-  return new Graphics()
-    .ellipse(0, 0, 12, 7)
-    .fill(0xf5d36f)
-    .circle(10, -3, 5)
-    .fill(0xffe09a)
-    .moveTo(14, -4)
-    .lineTo(21, -1)
-    .lineTo(14, 1)
-    .closePath()
-    .fill(0xe98b46)
-    .moveTo(-4, -2)
-    .quadraticCurveTo(-9, -15, 1, -10)
-    .stroke({ color: 0xd29b4d, width: 3 })
-    .circle(11, -4, 1)
-    .fill(0x302a29);
-}
-
-function createWhale() {
-  const whale = new Container();
-  const body = new Graphics()
-    .ellipse(0, 0, 28, 16)
-    .fill(0x4c9fca)
-    .ellipse(3, 6, 18, 7)
-    .fill(0xbde9ef)
-    .circle(19, -4, 1.5)
-    .fill(0x143746)
-    .moveTo(-25, 0)
-    .lineTo(-39, -11)
-    .lineTo(-36, 1)
-    .lineTo(-40, 11)
-    .closePath()
-    .fill(0x4c9fca);
-  whale.addChild(body);
-  return whale;
-}
-
 export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ" } = {}) {
   const game = createGame();
 
@@ -289,8 +252,6 @@ export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ"
       const god = createGod();
       const sunRays = new Graphics();
       const mammoth = createMammoth();
-      const birds = [createBird(), createBird()];
-      const whale = createWhale();
       const promptBubble = new Graphics();
       const prompt = new Text({
         text: "",
@@ -543,11 +504,11 @@ export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ"
         homeLabel.position.copyFrom(homeButton.position);
         fitTextToWidth(homeLabel, 112, textConfig.homeButtonLabel.fontSize);
 
-        layoutAnimals(Date.now());
+        layoutMammoth();
         drawState(game.getSnapshot());
       }
 
-      function layoutAnimals(time) {
+      function layoutMammoth() {
         const { width, height } = layoutSize ?? app.renderer;
         const centerX = width * layoutConfig.earthXRatio;
         const centerY = height * layoutConfig.earthYRatio;
@@ -555,20 +516,6 @@ export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ"
         mammoth.width = layoutConfig.mammothWidth * scale * layoutConfig.mammothScaleRatio;
         mammoth.height = mammoth.width * layoutConfig.mammothAspectRatio;
         mammoth.position.set(centerX, centerY);
-        whale.scale.set(scale * 0.8);
-        whale.position.set(
-          centerX + earthRadius * (1.08 + Math.sin(time * 0.001) * 0.1),
-          centerY + earthRadius * (-0.12 + Math.cos(time * 0.001) * 0.18),
-        );
-        birds.forEach((bird, index) => {
-          const angle = time * 0.0008 + index * Math.PI;
-          bird.scale.set(scale * 0.66);
-          bird.position.set(
-            centerX + Math.cos(angle) * earthRadius * 0.62,
-            centerY - earthRadius * 0.73 + Math.sin(angle) * earthRadius * 0.18,
-          );
-          bird.rotation = Math.sin(angle * 2) * 0.12;
-        });
       }
 
       function updateScene(snapshot, time) {
@@ -622,17 +569,10 @@ export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ"
           }
         }
         mammoth.visible = (presenting || result) && outcomeType === "early";
-        whale.visible = (presenting || result) && outcomeType === "great";
-        birds.forEach((bird) => {
-          bird.visible = (presenting || result) && outcomeType === "great";
-        });
         if (mammoth.visible) {
           mammoth.rotation = Math.sin(time * 0.025) * 0.08;
         }
-        if (whale.visible) {
-          whale.rotation = Math.sin(time * 0.002) * 0.12;
-        }
-        layoutAnimals(time);
+        layoutMammoth();
 
         if (presenting && snapshot.presentationProgress >= 1) {
           game.completePresentation();
@@ -730,8 +670,6 @@ export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ"
         sunRays,
         sun.container,
         earth.container,
-        ...birds,
-        whale,
         god,
         promptBubble,
         prompt,
@@ -746,10 +684,6 @@ export function createStage5({ onResult, onHome, resultActionLabel = "つぎへ"
         homeLabel,
       );
       mammoth.visible = false;
-      birds.forEach((bird) => {
-        bird.visible = false;
-      });
-      whale.visible = false;
       resultSpeech.visible = false;
       resultPanel.visible = false;
       resultTimes.visible = false;
