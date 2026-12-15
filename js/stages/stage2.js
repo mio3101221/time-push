@@ -167,6 +167,7 @@ export function createOkonomiyaki() {
   const faces = {
     yakumae: new Sprite(Assets.get("./assets/images/yakumae.png")),
     okonomiyaki: new Sprite(Assets.get("./assets/images/okonomiyaki.png")),
+    kongari: new Sprite(Assets.get("./assets/images/kongari.png")),
     kogekoge: new Sprite(Assets.get("./assets/images/kogekoge.png")),
     namayake: new Sprite(Assets.get("./assets/images/namayake.png")),
   };
@@ -179,6 +180,8 @@ export function createOkonomiyaki() {
   faces.yakumae.height = 176;
   faces.okonomiyaki.width = 367;
   faces.okonomiyaki.height = 343;
+  faces.kongari.width = 367;
+  faces.kongari.height = 343;
   faces.kogekoge.width = 188;
   faces.kogekoge.height = 176;
   faces.namayake.width = 338;
@@ -194,7 +197,9 @@ export function createOkonomiyaki() {
           ? "namayake"
           : face === "raw"
             ? "yakumae"
-            : "okonomiyaki";
+            : face === "cooked"
+              ? "kongari"
+              : "okonomiyaki";
       Object.entries(faces).forEach(([name, sprite]) => {
         sprite.visible = name === imageName;
       });

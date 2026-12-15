@@ -10,6 +10,8 @@ export async function createScene() {
     "./assets/images/kogekoge.png",
     "./assets/images/namayake.png",
     "./assets/images/hera.png",
+    "./assets/images/torinosu.png",
+    "./assets/images/kongari.png",
   ]);
   const brushFonts = await document.fonts.load(`400 ${titleConfig.fontSize}px "Yuji Boku"`);
   if (brushFonts.length === 0) {
