@@ -156,31 +156,11 @@ function createFarmyard(scenery, width, height) {
 
 function createGrandfather() {
   const figure = new Container();
-  figure.addChild(
-    new Graphics()
-      .moveTo(-28, 0).lineTo(-23, -57).lineTo(-16, -77)
-      .lineTo(16, -77).lineTo(24, -55).lineTo(29, 0)
-      .closePath().fill(0x58674d),
-    new Graphics()
-      .moveTo(-25, -56).lineTo(-34, -35).lineTo(-26, -23)
-      .lineTo(-13, -38).lineTo(13, -38).lineTo(26, -23)
-      .lineTo(35, -36).lineTo(24, -57).closePath().fill(0x6c795e),
-    new Graphics()
-      .ellipse(0, -89, 15, 17).fill(0xd8b898)
-      .ellipse(-15, -87, 4, 9).fill(0xd8b898)
-      .ellipse(15, -87, 4, 9).fill(0xd8b898),
-    new Graphics()
-      .ellipse(0, -102, 24, 6).fill(0x8c704c)
-      .ellipse(0, -107, 12, 8).fill(0x9a7d56),
-    new Graphics()
-      .circle(-5, -91, 1.5).fill(0x463c34)
-      .circle(5, -91, 1.5).fill(0x463c34)
-      .moveTo(-4, -80).bezierCurveTo(0, -77, 4, -77, 7, -81)
-      .stroke({ color: 0x766052, width: 2, cap: "round" }),
-    new Graphics()
-      .roundRect(-19, -6, 15, 6, 2).fill(0x493a32)
-      .roundRect(5, -6, 15, 6, 2).fill(0x493a32),
-  );
+  const sprite = new Sprite(Assets.get("./assets/images/ojisan.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 282;
+  sprite.height = 336;
+  figure.addChild(sprite);
   return figure;
 }
 

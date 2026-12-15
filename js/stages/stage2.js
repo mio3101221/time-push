@@ -141,24 +141,11 @@ function createShop(scenery, width, height) {
 
 function createWaitress() {
   const figure = new Container();
-  figure.addChild(
-    new Graphics()
-      .moveTo(-32, 0).lineTo(-27, -58).lineTo(-17, -78)
-      .lineTo(17, -78).lineTo(27, -58).lineTo(32, 0)
-      .closePath().fill(0x483a39),
-    new Graphics()
-      .moveTo(-26, -55).lineTo(-38, -40).lineTo(-29, -21)
-      .lineTo(-13, -32).lineTo(13, -32).lineTo(29, -21)
-      .lineTo(38, -40).lineTo(26, -55).closePath().fill(0xd87658),
-    new Graphics()
-      .moveTo(-16, -50).lineTo(16, -50).lineTo(12, -9)
-      .lineTo(-12, -9).closePath().fill(0xf0d9b7),
-    new Graphics().ellipse(0, -86, 15, 17).fill(0xf0c69d),
-    new Graphics()
-      .ellipse(0, -100, 19, 9).fill(0x322a2c)
-      .ellipse(-15, -85, 5, 13).fill(0x322a2c)
-      .ellipse(15, -85, 5, 13).fill(0x322a2c),
-  );
+  const sprite = new Sprite(Assets.get("./assets/images/obatyan.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 315;
+  sprite.height = 360;
+  figure.addChild(sprite);
   return figure;
 }
 
