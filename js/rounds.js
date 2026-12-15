@@ -1,10 +1,11 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "./config.js";
 import { fitTextToWidth } from "./fitText.js";
-import { createStage, getStages } from "./stages/index.js?v=table-under-manager";
+import { createStage, getStages } from "./stages/index.js?v=mannmosu-center";
 import { createSandal } from "./stages/stage1.js";
 import { createOkonomiyaki } from "./stages/stage2.js";
 import { createHatchling } from "./stages/stage3.js";
+import { createEarthIcon } from "./stages/stage5.js?v=mannmosu-center";
 
 const roundScore = 100;
 const evaluationRoundNames = {
@@ -12,6 +13,7 @@ const evaluationRoundNames = {
   2: "お好み焼きあたため",
   3: "卵あたため",
   4: "乾杯の場あたため",
+  5: "地球温め",
 };
 
 export function calculateRoundScore(difference) {
@@ -138,6 +140,9 @@ function createEvaluationIcon(stageNumber) {
   }
   if (stageNumber === 3) {
     return createHatchling(false, { includeShellPieces: false });
+  }
+  if (stageNumber === 5) {
+    return createEarthIcon();
   }
   return createEvaluationMug();
 }
