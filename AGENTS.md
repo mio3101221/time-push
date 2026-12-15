@@ -6,6 +6,7 @@
 - PixiJS は CDN から、バージョンを固定して読み込む
 - 経過時間は、開始した瞬間の時刻との差で計算する。カウンタを足して時間を数えない
 - ビルドツール（Vite など）は使わない。Live Server で index.html を開いて動くこと
+- 画像は assets/images/ の背景透過 PNG を使い、PixiJS の Assets.load で読み込んで Sprite で表示する
 
 ## 構成
 - index.html はルートに置く。CSS は css/、JS は js/ に置く

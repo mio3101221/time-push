@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Assets, Container, Graphics, Sprite, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
 import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
@@ -156,31 +156,11 @@ function createFarmyard(scenery, width, height) {
 
 function createGrandfather() {
   const figure = new Container();
-  figure.addChild(
-    new Graphics()
-      .moveTo(-28, 0).lineTo(-23, -57).lineTo(-16, -77)
-      .lineTo(16, -77).lineTo(24, -55).lineTo(29, 0)
-      .closePath().fill(0x58674d),
-    new Graphics()
-      .moveTo(-25, -56).lineTo(-34, -35).lineTo(-26, -23)
-      .lineTo(-13, -38).lineTo(13, -38).lineTo(26, -23)
-      .lineTo(35, -36).lineTo(24, -57).closePath().fill(0x6c795e),
-    new Graphics()
-      .ellipse(0, -89, 15, 17).fill(0xd8b898)
-      .ellipse(-15, -87, 4, 9).fill(0xd8b898)
-      .ellipse(15, -87, 4, 9).fill(0xd8b898),
-    new Graphics()
-      .ellipse(0, -102, 24, 6).fill(0x8c704c)
-      .ellipse(0, -107, 12, 8).fill(0x9a7d56),
-    new Graphics()
-      .circle(-5, -91, 1.5).fill(0x463c34)
-      .circle(5, -91, 1.5).fill(0x463c34)
-      .moveTo(-4, -80).bezierCurveTo(0, -77, 4, -77, 7, -81)
-      .stroke({ color: 0x766052, width: 2, cap: "round" }),
-    new Graphics()
-      .roundRect(-19, -6, 15, 6, 2).fill(0x493a32)
-      .roundRect(5, -6, 15, 6, 2).fill(0x493a32),
-  );
+  const sprite = new Sprite(Assets.get("./assets/images/ojisan.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 282;
+  sprite.height = 336;
+  figure.addChild(sprite);
   return figure;
 }
 
@@ -216,27 +196,11 @@ function createHen() {
 
 function createNest() {
   const nest = new Container();
-  nest.addChild(
-    new Graphics()
-      .ellipse(0, 0, 89, 32).fill(0x9b6736)
-      .ellipse(0, -7, 75, 23).fill(0xd1a35a)
-      .ellipse(0, -12, 58, 15).fill(0x9c6a37),
-  );
-  const straw = new Graphics();
-  for (let index = 0; index < 19; index += 1) {
-    const angle = index * Math.PI / 19;
-    const x = Math.cos(angle) * 61;
-    const y = Math.sin(angle) * 16 - 8;
-    straw
-      .moveTo(x - 14, y + 3)
-      .lineTo(x + 13, y - 3)
-      .stroke({
-        color: index % 2 === 0 ? 0xe0b968 : 0xb58242,
-        width: 3,
-        cap: "round",
-      });
-  }
-  nest.addChild(straw);
+  const sprite = new Sprite(Assets.get("./assets/images/torinosu.png"));
+  sprite.anchor.set(TEXT_CONFIG.centerAnchor);
+  sprite.width = 178;
+  sprite.height = 119;
+  nest.addChild(sprite);
   return nest;
 }
 

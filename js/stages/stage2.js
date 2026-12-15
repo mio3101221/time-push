@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Assets, Container, Graphics, Sprite, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
 import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
@@ -141,187 +141,56 @@ function createShop(scenery, width, height) {
 
 function createWaitress() {
   const figure = new Container();
-  figure.addChild(
-    new Graphics()
-      .moveTo(-32, 0).lineTo(-27, -58).lineTo(-17, -78)
-      .lineTo(17, -78).lineTo(27, -58).lineTo(32, 0)
-      .closePath().fill(0x483a39),
-    new Graphics()
-      .moveTo(-26, -55).lineTo(-38, -40).lineTo(-29, -21)
-      .lineTo(-13, -32).lineTo(13, -32).lineTo(29, -21)
-      .lineTo(38, -40).lineTo(26, -55).closePath().fill(0xd87658),
-    new Graphics()
-      .moveTo(-16, -50).lineTo(16, -50).lineTo(12, -9)
-      .lineTo(-12, -9).closePath().fill(0xf0d9b7),
-    new Graphics().ellipse(0, -86, 15, 17).fill(0xf0c69d),
-    new Graphics()
-      .ellipse(0, -100, 19, 9).fill(0x322a2c)
-      .ellipse(-15, -85, 5, 13).fill(0x322a2c)
-      .ellipse(15, -85, 5, 13).fill(0x322a2c),
-  );
+  const sprite = new Sprite(Assets.get("./assets/images/obatyan.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 315;
+  sprite.height = 360;
+  figure.addChild(sprite);
   return figure;
 }
 
 export function createOkonomiyaki() {
   const food = new Container();
-  const shadow = new Graphics()
-    .ellipse(2, 9, 93, 87)
-    .fill({ color: 0x211c18, alpha: 0.2 });
-  const rawFace = new Graphics();
-  const cookedFace = new Graphics();
-  const rawIngredients = new Graphics();
-  const cookedMottles = new Graphics();
-  const burntFace = new Graphics();
-  const burntMottles = new Graphics();
-  const toppings = new Graphics();
-
-  function drawWavyLayer(graphics, radiusX, radiusY, color) {
-    graphics.clear()
-      .moveTo(0, -radiusY)
-      .bezierCurveTo(radiusX * 0.42, -radiusY * 1.04, radiusX * 0.83, -radiusY * 0.88, radiusX * 0.94, -radiusY * 0.50)
-      .bezierCurveTo(radiusX * 1.06, -radiusY * 0.16, radiusX * 0.97, radiusY * 0.20, radiusX * 0.85, radiusY * 0.57)
-      .bezierCurveTo(radiusX * 0.73, radiusY * 0.94, radiusX * 0.34, radiusY * 1.02, 0, radiusY)
-      .bezierCurveTo(-radiusX * 0.42, radiusY * 1.06, -radiusX * 0.81, radiusY * 0.83, -radiusX * 0.93, radiusY * 0.46)
-      .bezierCurveTo(-radiusX * 1.05, radiusY * 0.10, -radiusX * 0.97, -radiusY * 0.20, -radiusX * 0.86, -radiusY * 0.56)
-      .bezierCurveTo(-radiusX * 0.74, -radiusY * 0.94, -radiusX * 0.36, -radiusY * 1.01, 0, -radiusY)
-      .closePath()
-      .fill(color);
-  }
-
-  drawWavyLayer(rawFace, 94, 88, 0xf3dfa8);
-  drawWavyLayer(cookedFace, 94, 88, 0xd98a45);
-  drawWavyLayer(burntFace, 94, 88, 0x2a1a12);
-
-  const cabbage = [
-    [-61, -43, 14, 22], [-31, -57, 20, -8], [5, -58, 12, 24],
-    [42, -50, 20, 10], [66, -28, 10, 23], [-70, -9, 20, 8],
-    [-43, -19, 12, 24], [-8, -31, 23, 10], [28, -24, 16, -12],
-    [54, -3, 21, 12], [-57, 23, 22, -9], [-23, 8, 11, 23],
-    [12, 4, 22, -8], [42, 23, 11, 21], [-34, 48, 20, -7],
-    [4, 50, 15, -16], [64, 40, 10, -19], [-73, 43, 13, -17],
-  ];
-  cabbage.forEach(([x, y, dx, dy], index) => {
-    rawIngredients
-      .moveTo(x, y)
-      .lineTo(x + dx, y + dy)
-      .stroke({
-        color: index % 2 === 0 ? 0x53813f : 0x71964c,
-        width: 4,
-        cap: "round",
-      });
+  const faces = {
+    yakumae: new Sprite(Assets.get("./assets/images/yakumae.png")),
+    okonomiyaki: new Sprite(Assets.get("./assets/images/okonomiyaki.png")),
+    kongari: new Sprite(Assets.get("./assets/images/kongari.png")),
+    kogekoge: new Sprite(Assets.get("./assets/images/kogekoge.png")),
+    namayake: new Sprite(Assets.get("./assets/images/namayake.png")),
+  };
+  Object.values(faces).forEach((sprite) => {
+    sprite.anchor.set(TEXT_CONFIG.centerAnchor);
+    sprite.visible = false;
+    food.addChild(sprite);
   });
+  faces.yakumae.width = 188;
+  faces.yakumae.height = 176;
+  faces.okonomiyaki.width = 367;
+  faces.okonomiyaki.height = 343;
+  faces.kongari.width = 367;
+  faces.kongari.height = 343;
+  faces.kogekoge.width = 188;
+  faces.kogekoge.height = 176;
+  faces.namayake.width = 338;
+  faces.namayake.height = 317;
+  faces.yakumae.visible = true;
 
-  const pork = [
-    [-47, -38, 12, -5], [-8, -47, 15, 5], [35, -34, 13, -6],
-    [57, -1, 13, 5], [19, -4, 15, -6], [-28, 13, 12, 5],
-    [-58, 41, 14, -5], [-2, 38, 15, -6], [45, 50, 13, -5],
-  ];
-  pork.forEach(([x, y, dx, dy], index) => {
-    rawIngredients
-      .moveTo(x, y)
-      .lineTo(x + dx, y + dy)
-      .stroke({
-        color: index % 2 === 0 ? 0xe9a1a1 : 0xf1b7ad,
-        width: 6,
-        cap: "round",
-      });
-  });
-
-  [
-    [-50, -9], [-18, -64], [24, -48], [58, -37], [70, 12],
-    [30, 37], [-11, 57], [-48, 30], [-69, 1], [4, 17],
-    [43, 5], [-34, -48], [13, -20], [-4, -2],
-  ].forEach(([x, y], index) => {
-    rawIngredients.circle(x, y, index % 3 === 0 ? 3 : 2.4)
-      .fill(index % 2 === 0 ? 0xc84b48 : 0xd85b51);
-  });
-
-  [
-    [-61, -48, 12, 8], [-32, -60, 9, 6], [7, -56, 13, 8],
-    [48, -44, 11, 9], [70, -11, 7, 12], [53, 24, 13, 8],
-    [18, 54, 11, 7], [-22, 59, 13, 8], [-58, 38, 12, 9],
-    [-73, 5, 7, 11], [-37, 18, 10, 7], [-4, -19, 12, 8],
-    [31, 1, 12, 7], [5, 31, 8, 6],
-  ].forEach(([x, y, radiusX, radiusY], index) => {
-    cookedMottles
-      .ellipse(x, y, radiusX, radiusY)
-      .fill(index % 4 === 0 ? 0xe8a454 : 0x9a4a22);
-  });
-
-  [
-    [-61, -48, 12, 8], [-29, -57, 10, 7], [10, -55, 14, 8],
-    [48, -42, 12, 9], [68, -8, 9, 12], [51, 24, 14, 9],
-    [15, 54, 12, 8], [-25, 57, 14, 8], [-60, 38, 12, 9],
-    [-72, 4, 8, 12], [-36, 16, 11, 8], [-2, -19, 13, 9],
-    [30, 0, 13, 8],
-  ].forEach(([x, y, radiusX, radiusY]) => {
-    burntMottles
-      .ellipse(x, y, radiusX, radiusY)
-      .fill({ color: 0x160f0c, alpha: 0.82 });
-  });
-
-  drawWavyLayer(toppings, 76, 57, 0x621c16);
-  toppings
-    .moveTo(-72, -28)
-    .bezierCurveTo(-44, -43, -10, -14, 72, -30)
-    .bezierCurveTo(54, -10, 14, -20, -72, -8)
-    .bezierCurveTo(-48, 12, 20, -7, 72, 8)
-    .bezierCurveTo(44, 30, -12, 14, -68, 30)
-    .stroke({ color: 0xfbe8a6, width: 7, cap: "round", join: "round" });
-
-  for (let index = 0; index < 58; index += 1) {
-    const x = ((index * 47) % 145) - 72;
-    const y = ((index * 31) % 61) - 30;
-    const color = index % 2 === 0 ? 0x2f6b3a : 0x6e9b3c;
-    toppings.rect(x, y, 3 + (index % 2), 4).fill(color);
-  }
-
-  for (let index = 0; index < 15; index += 1) {
-    const x = ((index * 29) % 48) - 24;
-    const y = -8 + (index % 5) * 4;
-    const lean = index % 2 === 0 ? 8 : -7;
-    toppings
-      .moveTo(x, y)
-      .lineTo(x + lean, y - 15 - (index % 3) * 3)
-      .stroke({
-        color: index % 2 === 0 ? 0xf3b990 : 0xe8926a,
-        width: 3,
-        cap: "round",
-      });
-  }
-
-  toppings
-    .moveTo(-64, -28).bezierCurveTo(-55, -34, -46, -32, -39, -28)
-    .moveTo(20, -34).bezierCurveTo(29, -38, 38, -35, 44, -30)
-    .moveTo(-4, 24).bezierCurveTo(5, 20, 11, 22, 16, 26)
-    .stroke({ color: 0xffffff, alpha: 0.82, width: 3, cap: "round" });
-
-  food.addChild(
-    shadow,
-    rawFace,
-    rawIngredients,
-    cookedFace,
-    cookedMottles,
-    burntFace,
-    burntMottles,
-    toppings,
-  );
-  cookedFace.visible = false;
-  cookedMottles.visible = false;
-  burntFace.visible = false;
-  burntMottles.visible = false;
-  toppings.visible = false;
   return {
     container: food,
     setFace(face, heat, squash) {
-      rawFace.visible = face === "raw";
-      rawIngredients.visible = face === "raw";
-      cookedFace.visible = face === "cooked" || face === "finished";
-      cookedMottles.visible = cookedFace.visible;
-      cookedMottles.alpha = Math.max(0.18, heat);
-      burntFace.visible = face === "burnt";
-      burntMottles.visible = face === "burnt";
-      toppings.visible = face === "finished";
+      const imageName = face === "burnt"
+        ? "kogekoge"
+        : face === "namayake"
+          ? "namayake"
+          : face === "raw"
+            ? "yakumae"
+            : face === "cooked"
+              ? "kongari"
+              : "okonomiyaki";
+      Object.entries(faces).forEach(([name, sprite]) => {
+        sprite.visible = name === imageName;
+      });
+      food.alpha = 1;
       food.scale.y = squash;
     },
   };
@@ -329,30 +198,12 @@ export function createOkonomiyaki() {
 
 function createSpatula() {
   const spatula = new Container();
-  const blade = new Graphics()
-    .moveTo(-106, -32).lineTo(-82, -40).lineTo(-7, -30)
-    .lineTo(0, -18).lineTo(0, 18).lineTo(-7, 30)
-    .lineTo(-82, 40).lineTo(-106, 32).closePath().fill(0xe6e6e6);
-  const bladeLeft = new Graphics()
-    .moveTo(-106, -32).lineTo(-82, -40).lineTo(-56, -34)
-    .lineTo(-54, 0).lineTo(-106, 0).closePath().fill(0xd2d2d2);
-  const bladeRight = new Graphics()
-    .moveTo(-56, -34).lineTo(-7, -30).lineTo(0, -18)
-    .lineTo(0, 18).lineTo(-7, 30).lineTo(-56, 34)
-    .lineTo(-54, 0).closePath().fill(0xd2d2d2);
-  const connector = new Graphics().rect(-8, -7, 17, 14).fill(0xc4c4c4);
-  const handle = new Graphics()
-    .roundRect(5, -6, 148, 12, 6)
-    .fill(0x6b3a12)
-    .circle(142, 0, 3)
-    .fill(0x8a5a30);
-  spatula.addChild(
-    handle,
-    blade,
-    bladeLeft,
-    bladeRight,
-    connector,
-  );
+  const sprite = new Sprite(Assets.get("./assets/images/hera.png"));
+  sprite.anchor.set(TEXT_CONFIG.centerAnchor);
+  sprite.width = 180;
+  sprite.height = 242;
+  sprite.rotation = -Math.PI / 2;
+  spatula.addChild(sprite);
   return spatula;
 }
 
@@ -603,7 +454,7 @@ export function createStage2({
           flip = snapshot.presentationProgress;
           if (flip >= 0.5) {
             face = snapshot.difference < -1
-              ? "raw"
+              ? "namayake"
               : snapshot.difference > 1
                 ? "burnt"
                 : "finished";
@@ -612,7 +463,7 @@ export function createStage2({
           }
         } else if (snapshot.phase === "result") {
           face = snapshot.difference < -1
-            ? "raw"
+            ? "namayake"
             : snapshot.difference > 1
               ? "burnt"
               : "finished";

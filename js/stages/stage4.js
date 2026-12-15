@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Assets, Container, Graphics, Sprite, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
 import { fitTextToWidth } from "../fitText.js";
 
@@ -137,9 +137,11 @@ function createRoom(scenery, width, height) {
       .lineTo(width, y)
       .stroke({ color: 0x9f8968, alpha: 0.56, width: 2 });
   }
+}
 
+function drawTable(table, width, height) {
   const tableY = height * 0.62;
-  scenery
+  table.clear()
     .moveTo(width * 0.03, tableY)
     .lineTo(width * 0.97, tableY)
     .lineTo(width, height * 0.77)
@@ -151,13 +153,11 @@ function createRoom(scenery, width, height) {
     .lineTo(width, height * 0.77)
     .lineTo(0, height * 0.77)
     .closePath()
-    .stroke({ color: 0x573426, width: 4 });
-  scenery
+    .stroke({ color: 0x573426, width: 4 })
     .rect(width * 0.11, height * 0.77, width * 0.055, height * 0.14)
     .fill(0x603a2b)
     .rect(width * 0.83, height * 0.77, width * 0.055, height * 0.14)
     .fill(0x603a2b);
-
 }
 
 function createMug() {
@@ -253,34 +253,14 @@ function createGuest() {
 
 function createManager() {
   const manager = new Container();
-  const body = new Graphics()
-    .moveTo(-25, 30).lineTo(-21, -28).lineTo(-15, -42)
-    .lineTo(15, -42).lineTo(21, -28).lineTo(25, 30)
-    .closePath().fill(0x384b67)
-    .moveTo(-11, -40).lineTo(0, -19).lineTo(11, -40)
-    .closePath().fill(0xf2eee6);
-  const face = new Graphics()
-    .ellipse(0, -59, 16, 19).fill(0xf0c69d)
-    .circle(-5, -60, 1.8).fill(0x302722)
-    .circle(5, -60, 1.8).fill(0x302722)
-    .moveTo(-5, -51).bezierCurveTo(-2, -48, 2, -48, 5, -51)
-    .stroke({ color: 0x8c4239, width: 2, cap: "round" });
-  const arm = new Container();
-  arm.addChild(
-    new Graphics()
-      .moveTo(14, -34).lineTo(29, -28).lineTo(34, -9)
-      .lineTo(24, -4).lineTo(13, -20).closePath().fill(0x384b67),
-  );
-  const mugVisual = createMug();
-  mugVisual.container.scale.set(0.5);
-  mugVisual.container.position.set(33, -18);
-  arm.addChild(mugVisual.container);
-  manager.addChild(body, face, arm);
+  const sprite = new Sprite(Assets.get("./assets/images/wakatesyain.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 225;
+  sprite.height = 250;
+  manager.addChild(sprite);
 
   function setPose(progress, celebrating) {
-    arm.rotation = -Math.min(progress, 1) * (celebrating ? 1.1 : 0.78);
-    mugVisual.container.rotation = celebrating ? -0.25 : 0;
-    mugVisual.setFill(0);
+    sprite.rotation = -Math.min(progress, 1) * (celebrating ? 0.12 : 0.08);
   }
 
   return { container: manager, setPose };
@@ -314,6 +294,7 @@ export function createStage4({
       const scenery = new Graphics();
       const audience = Array.from({ length: 6 }, () => createGuest());
       const manager = createManager();
+      const table = new Graphics();
       const tableDetails = new Graphics();
       const foregroundMug = createMug();
       const promptBubble = new Graphics();
@@ -439,7 +420,8 @@ export function createStage4({
           guest.container.position.set(width * audienceX[index], height * 0.55);
         });
         manager.container.scale.set(roomScale * 1.22);
-        manager.container.position.set(width * 0.5, height * 0.53);
+        manager.container.position.set(width * 0.5, height * 0.9);
+        drawTable(table, width, height);
         drawTableDetails(tableDetails, width, height);
         foregroundMug.container.scale.set(roomScale * 1.2);
         foregroundMug.container.position.set(width * 0.82, height * 0.74);
@@ -708,6 +690,7 @@ export function createStage4({
         scenery,
         ...audience.map((guest) => guest.container),
         manager.container,
+        table,
         tableDetails,
         foregroundMug.container,
         promptBubble,

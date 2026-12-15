@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Assets, Container, Graphics, Sprite, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
 import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
@@ -352,55 +352,16 @@ export function createShogun() {
 
 function createServant() {
   const figure = new Container();
-  const robeColor = 0x27344b;
-  const lowerBody = new Container();
-
-  addPolygon(lowerBody, [
-    [-5, -24], [10, -23], [21, -5], [14, 0], [-9, 0], [-17, -12],
-  ], robeColor);
-  addPolygon(lowerBody, [
-    [-7, -28], [-18, -22], [-36, -16], [-44, -9], [-38, -3],
-    [-22, -8], [-3, -13], [9, -20],
-  ], robeColor);
-  const torso = createPolygon([
-    [-13, -56], [11, -56], [22, -24], [14, -12], [-18, -12], [-25, -31],
-  ], robeColor);
-  const arms = new Graphics();
-  const head = new Graphics()
-    .ellipse(-5, -66, 10, 12)
-    .fill(robeColor)
-    .ellipse(-5, -80, 3.5, 6)
-    .fill(robeColor);
-  const collar = new Graphics()
-    .moveTo(-11, -55)
-    .lineTo(0, -38)
-    .lineTo(11, -55)
-    .stroke({ color: 0x1b2538, width: 1.5 });
-  const obi = new Graphics()
-    .rect(-15, -30, 30, 5)
-    .fill(0x56647b);
+  const sprite = new Sprite(Assets.get("./assets/images/kakyuubusi.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 66;
+  sprite.height = 87;
+  figure.addChild(sprite);
 
   function setOfferProgress(progress) {
-    const upperReach = -8 - 45 * progress;
-    const lowerReach = -8 - 45 * progress;
-    arms.clear();
-    [
-      [
-        [-12, -50], [-20, -47], [upperReach - 7, -44 - progress * 4],
-        [upperReach, -38 - progress * 4], [-16, -39], [-5, -38],
-      ],
-      [
-        [-8, -43], [-17, -39], [lowerReach - 4, -35 - progress * 7],
-        [lowerReach + 4, -28 - progress * 7], [-7, -31], [3, -34],
-      ],
-    ].forEach((points) => {
-      arms.moveTo(points[0][0], points[0][1]);
-      points.slice(1).forEach(([x, y]) => arms.lineTo(x, y));
-      arms.closePath().fill(robeColor);
-    });
+    sprite.rotation = -progress * 0.08;
   }
 
-  figure.addChild(lowerBody, torso, arms, head, collar, obi);
   setOfferProgress(0);
   return {
     container: figure,
