@@ -1,7 +1,7 @@
-import { createStage1 } from "./stage1.js";
+import { createStage1 } from "./stage1.js?v=kakyuubusi-image";
 import { createStage2 } from "./stage2.js";
 import { createStage3 } from "./stage3.js?v=torinosu-image";
-import { createStage4 } from "./stage4.js";
+import { createStage4 } from "./stage4.js?v=table-under-manager";
 
 const stageDefinitions = [
   { number: 1, name: "将軍の草履", roundTitle: "草履あたため", create: createStage1 },
