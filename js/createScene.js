@@ -16,6 +16,9 @@ export async function createScene() {
     "./assets/images/obatyan.png",
     "./assets/images/wakatesyain.png",
     "./assets/images/kakyuubusi.png",
+    "./assets/images/chikyuu.png",
+    "./assets/images/kamisama.png",
+    "./assets/images/mannmosu.png",
   ]);
   const brushFonts = await document.fonts.load(`400 ${titleConfig.fontSize}px "Yuji Boku"`);
   if (brushFonts.length === 0) {
