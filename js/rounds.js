@@ -1,7 +1,7 @@
 import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "./config.js";
 import { fitTextToWidth } from "./fitText.js";
-import { createStage, getStages } from "./stages/index.js?v=earth-only";
+import { createStage, getStages } from "./stages/index.js?v=nagadukue-lower";
 import { createSandal } from "./stages/stage1.js";
 import { createOkonomiyaki } from "./stages/stage2.js";
 import { createHatchling } from "./stages/stage3.js";

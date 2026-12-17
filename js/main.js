@@ -1,6 +1,6 @@
-import { createScene } from "./createScene.js?v=mannmosu";
+import { createScene } from "./createScene.js?v=nagadukue-lower";
 import { createHomeScreen } from "./homeScreen.js";
-import { createRoundFlow } from "./rounds.js?v=earth-only";
+import { createRoundFlow } from "./rounds.js?v=nagadukue-lower";
 
 const scene = await createScene();
 const rounds = createRoundFlow(scene, showHome);
