@@ -143,8 +143,8 @@ function createWaitress() {
   const figure = new Container();
   const sprite = new Sprite(Assets.get("./assets/images/obatyan.png"));
   sprite.anchor.set(0.5, 1);
-  sprite.width = 315;
-  sprite.height = 360;
+  sprite.width = 252;
+  sprite.height = 288;
   figure.addChild(sprite);
   return figure;
 }
@@ -351,7 +351,7 @@ export function createStage2({
         createShop(scenery, width, height);
         const scale = Math.min(1, width / 420, height / 620);
         waitress.scale.set(scale);
-        waitress.position.set(width * -0.12, height * 0.55);
+        waitress.position.set(width * -0.12, height * 0.60);
         const bubbleWidth = Math.min(
           width - 26,
           width * textConfig.prompt.bubbleWidthRatio,
@@ -531,7 +531,7 @@ export function createStage2({
           >= waitressEntryDuration + waitressBounceDuration;
         waitress.position.set(
           layoutMetrics.width * (-0.12 + 0.25 * easedEntrance + 0.018 * bounce),
-          layoutMetrics.height * 0.55 - bounce * layoutMetrics.height * 0.012,
+          layoutMetrics.height * 0.60 - bounce * layoutMetrics.height * 0.012,
         );
         bubble.visible = waitressArrived && (isReady || isWarming);
         prompt.visible = bubble.visible;

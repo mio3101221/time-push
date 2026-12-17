@@ -1,7 +1,7 @@
 import { createStage1 } from "./stage1.js?v=kakyuubusi-image";
-import { createStage2 } from "./stage2.js";
+import { createStage2 } from "./stage2.js?v=bubble-right";
 import { createStage3 } from "./stage3.js?v=torinosu-image";
-import { createStage4 } from "./stage4.js?v=nagadukue-lower";
+import { createStage4 } from "./stage4.js?v=mug-center-above-button";
 import { createStage5 } from "./stage5.js?v=earth-only";
 
 const stageDefinitions = [

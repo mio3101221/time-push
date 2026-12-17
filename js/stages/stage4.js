@@ -396,8 +396,11 @@ export function createStage4({
         );
         table.scale.set(tableScale);
         table.position.set(width * 0.5, height * 0.78);
-        foregroundMug.container.scale.set(roomScale * 1.2);
-        foregroundMug.container.position.set(width * 0.82, height * 0.74);
+        foregroundMug.container.scale.set(roomScale * textConfig.foregroundMug.scale);
+        foregroundMug.container.position.set(
+          width * textConfig.foregroundMug.xRatio,
+          height - textConfig.button.yOffset - textConfig.foregroundMug.bottomGap,
+        );
 
         const bubbleWidth = Math.min(
           width - 24,

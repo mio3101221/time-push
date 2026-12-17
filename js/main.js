@@ -1,6 +1,6 @@
-import { createScene } from "./createScene.js?v=nagadukue-lower";
+import { createScene } from "./createScene.js?v=bubble-right";
 import { createHomeScreen } from "./homeScreen.js";
-import { createRoundFlow } from "./rounds.js?v=nagadukue-lower";
+import { createRoundFlow } from "./rounds.js?v=bubble-right";
 
 const scene = await createScene();
 const rounds = createRoundFlow(scene, showHome);
