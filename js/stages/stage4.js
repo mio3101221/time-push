@@ -139,25 +139,10 @@ function createRoom(scenery, width, height) {
   }
 }
 
-function drawTable(table, width, height) {
-  const tableY = height * 0.62;
-  table.clear()
-    .moveTo(width * 0.03, tableY)
-    .lineTo(width * 0.97, tableY)
-    .lineTo(width, height * 0.77)
-    .lineTo(0, height * 0.77)
-    .closePath()
-    .fill(0x8e4e31)
-    .moveTo(width * 0.03, tableY)
-    .lineTo(width * 0.97, tableY)
-    .lineTo(width, height * 0.77)
-    .lineTo(0, height * 0.77)
-    .closePath()
-    .stroke({ color: 0x573426, width: 4 })
-    .rect(width * 0.11, height * 0.77, width * 0.055, height * 0.14)
-    .fill(0x603a2b)
-    .rect(width * 0.83, height * 0.77, width * 0.055, height * 0.14)
-    .fill(0x603a2b);
+function createTable() {
+  const table = new Sprite(Assets.get("./assets/images/nagadukue.png"));
+  table.anchor.set(0.5);
+  return table;
 }
 
 function createMug() {
@@ -266,21 +251,6 @@ function createManager() {
   return { container: manager, setPose };
 }
 
-function drawTableDetails(details, width, height) {
-  details.clear();
-  [
-    0.12, 0.31, 0.50, 0.69,
-  ].forEach((x, index) => {
-    const centerX = width * x;
-    const centerY = height * (0.67 + (index % 2) * 0.025);
-    details
-      .ellipse(centerX, centerY, width * 0.055, height * 0.018)
-      .fill(0xf0e3c7)
-      .ellipse(centerX, centerY, width * 0.044, height * 0.012)
-      .fill(0xfff8e9);
-  });
-}
-
 export function createStage4({
   onHome,
   onResult,
@@ -294,8 +264,7 @@ export function createStage4({
       const scenery = new Graphics();
       const audience = Array.from({ length: 6 }, () => createGuest());
       const manager = createManager();
-      const table = new Graphics();
-      const tableDetails = new Graphics();
+      const table = createTable();
       const foregroundMug = createMug();
       const promptBubble = new Graphics();
       const prompt = createText("", {
@@ -421,10 +390,17 @@ export function createStage4({
         });
         manager.container.scale.set(roomScale * 1.22);
         manager.container.position.set(width * 0.5, height * 0.9);
-        drawTable(table, width, height);
-        drawTableDetails(tableDetails, width, height);
-        foregroundMug.container.scale.set(roomScale * 1.2);
-        foregroundMug.container.position.set(width * 0.82, height * 0.74);
+        const tableScale = Math.min(
+          width * 1.02 / 1438,
+          height * 0.72 / 654,
+        );
+        table.scale.set(tableScale);
+        table.position.set(width * 0.5, height * 0.78);
+        foregroundMug.container.scale.set(roomScale * textConfig.foregroundMug.scale);
+        foregroundMug.container.position.set(
+          width * textConfig.foregroundMug.xRatio,
+          height - textConfig.button.yOffset - textConfig.foregroundMug.bottomGap,
+        );
 
         const bubbleWidth = Math.min(
           width - 24,
@@ -691,7 +667,6 @@ export function createStage4({
         ...audience.map((guest) => guest.container),
         manager.container,
         table,
-        tableDetails,
         foregroundMug.container,
         promptBubble,
         prompt,

@@ -113,7 +113,7 @@ export const TEXT_CONFIG = {
       textInsetX: 32, // ステージ2の吹き出し内側に残す文字の左右の余白
       secondsGap: 8, // ステージ2のお題で秒数と前後の文字の間隔
       fontWeight: "700",
-      xRatio: 0.42, // ステージ2のお題の吹き出しと文字の横位置
+      xRatio: 0.58, // ステージ2のお題の吹き出しと文字の横位置
       yRatio: 0.29, // ステージ2のお題の吹き出しと文字の縦位置
       bubbleWidthRatio: 0.72, // ステージ2のお題の吹き出し幅の画面比
       bubbleMaxWidth: 310, // ステージ2のお題の吹き出しの最大幅
@@ -318,6 +318,11 @@ export const TEXT_CONFIG = {
       yOffset: 38, // ステージ4の操作・結果ボタン文字の下端からの配置位置
       splitGap: 8, // ステージ4で「次へ」と「ホームへ」を並べる間隔
       textInsetX: 24, // ステージ4のボタン内側に残す文字の左右の余白
+    },
+    foregroundMug: {
+      xRatio: 0.5,
+      bottomGap: 92,
+      scale: 1.35,
     },
   },
   stage5: {
