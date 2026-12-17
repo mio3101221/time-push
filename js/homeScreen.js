@@ -131,7 +131,7 @@ export function createHomeScreen(onStart) {
           centerX + Math.cos(-Math.PI / 2) * orbitRadius,
           illustrationCenterY + Math.sin(-Math.PI / 2) * orbitRadius,
         );
-        okonomiyaki.scale.set(scale * 0.6, scale);
+        okonomiyaki.scale.set(scale * 0.6);
         okonomiyaki.position.set(
           centerX + Math.cos(Math.PI / 6) * orbitRadius,
           illustrationCenterY + Math.sin(Math.PI / 6) * orbitRadius,

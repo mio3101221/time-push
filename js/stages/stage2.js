@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Assets, Container, Graphics, Sprite, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "../config.js";
 import { fitInlineTextToWidth, fitTextToWidth } from "../fitText.js";
 
@@ -119,14 +119,6 @@ function createText(text, style) {
   return display;
 }
 
-function interpolateColor(start, end, progress) {
-  const startChannels = [start >> 16, (start >> 8) & 0xff, start & 0xff];
-  const endChannels = [end >> 16, (end >> 8) & 0xff, end & 0xff];
-  const channels = startChannels.map((channel, index) =>
-    Math.round(channel + (endChannels[index] - channel) * progress));
-  return (channels[0] << 16) | (channels[1] << 8) | channels[2];
-}
-
 function createShop(scenery, width, height) {
   scenery.clear()
     .rect(0, 0, width, height).fill(0x65443a)
@@ -149,162 +141,70 @@ function createShop(scenery, width, height) {
 
 function createWaitress() {
   const figure = new Container();
-  figure.addChild(
-    new Graphics()
-      .moveTo(-32, 0).lineTo(-27, -58).lineTo(-17, -78)
-      .lineTo(17, -78).lineTo(27, -58).lineTo(32, 0)
-      .closePath().fill(0x483a39),
-    new Graphics()
-      .moveTo(-26, -55).lineTo(-38, -40).lineTo(-29, -21)
-      .lineTo(-13, -32).lineTo(13, -32).lineTo(29, -21)
-      .lineTo(38, -40).lineTo(26, -55).closePath().fill(0xd87658),
-    new Graphics()
-      .moveTo(-16, -50).lineTo(16, -50).lineTo(12, -9)
-      .lineTo(-12, -9).closePath().fill(0xf0d9b7),
-    new Graphics().ellipse(0, -86, 15, 17).fill(0xf0c69d),
-    new Graphics()
-      .ellipse(0, -100, 19, 9).fill(0x322a2c)
-      .ellipse(-15, -85, 5, 13).fill(0x322a2c)
-      .ellipse(15, -85, 5, 13).fill(0x322a2c),
-  );
+  const sprite = new Sprite(Assets.get("./assets/images/obatyan.png"));
+  sprite.anchor.set(0.5, 1);
+  sprite.width = 252;
+  sprite.height = 288;
+  figure.addChild(sprite);
   return figure;
 }
 
 export function createOkonomiyaki() {
   const food = new Container();
-  const outer = new Graphics();
-  const cookedBand = new Graphics();
-  const innerBand = new Graphics();
-  const rawFace = new Graphics();
-  const cookedFace = new Graphics();
-  const burntFace = new Graphics();
-  const toppings = new Graphics();
+  const faces = {
+    yakumae: new Sprite(Assets.get("./assets/images/yakumae.png")),
+    okonomiyaki: new Sprite(Assets.get("./assets/images/okonomiyaki.png")),
+    kongari: new Sprite(Assets.get("./assets/images/kongari.png")),
+    kogekoge: new Sprite(Assets.get("./assets/images/kogekoge.png")),
+    namayake: new Sprite(Assets.get("./assets/images/namayake.png")),
+  };
+  Object.values(faces).forEach((sprite) => {
+    sprite.anchor.set(TEXT_CONFIG.centerAnchor);
+    sprite.visible = false;
+    food.addChild(sprite);
+  });
+  faces.yakumae.width = 188;
+  faces.yakumae.height = 176;
+  faces.okonomiyaki.width = 367;
+  faces.okonomiyaki.height = 343;
+  faces.kongari.width = 367;
+  faces.kongari.height = 343;
+  faces.kogekoge.width = 188;
+  faces.kogekoge.height = 176;
+  faces.namayake.width = 338;
+  faces.namayake.height = 317;
+  faces.yakumae.visible = true;
 
-  function drawWavyLayer(graphics, radiusX, radiusY, color) {
-    graphics.clear()
-      .moveTo(0, -radiusY)
-      .bezierCurveTo(radiusX * 0.42, -radiusY * 1.04, radiusX * 0.83, -radiusY * 0.88, radiusX * 0.94, -radiusY * 0.50)
-      .bezierCurveTo(radiusX * 1.06, -radiusY * 0.16, radiusX * 0.97, radiusY * 0.20, radiusX * 0.85, radiusY * 0.57)
-      .bezierCurveTo(radiusX * 0.73, radiusY * 0.94, radiusX * 0.34, radiusY * 1.02, 0, radiusY)
-      .bezierCurveTo(-radiusX * 0.42, radiusY * 1.06, -radiusX * 0.81, radiusY * 0.83, -radiusX * 0.93, radiusY * 0.46)
-      .bezierCurveTo(-radiusX * 1.05, radiusY * 0.10, -radiusX * 0.97, -radiusY * 0.20, -radiusX * 0.86, -radiusY * 0.56)
-      .bezierCurveTo(-radiusX * 0.74, -radiusY * 0.94, -radiusX * 0.36, -radiusY * 1.01, 0, -radiusY)
-      .closePath()
-      .fill(color);
-  }
-
-  drawWavyLayer(outer, 112, 67, 0xf2c688);
-  drawWavyLayer(cookedBand, 103, 59, 0xd98a45);
-  drawWavyLayer(innerBand, 96, 53, 0x9a4a22);
-  drawWavyLayer(rawFace, 88, 46, 0xf1dfbb);
-  drawWavyLayer(cookedFace, 88, 46, 0xc47a43);
-  cookedFace
-    .ellipse(-35, -19, 21, 8).fill(0xd89252)
-    .ellipse(34, 15, 23, 8).fill(0x9a4a22)
-    .ellipse(5, -30, 17, 7).fill(0xe1a15c);
-  drawWavyLayer(burntFace, 88, 46, 0x2a1a12);
-  burntFace
-    .ellipse(-30, -14, 25, 11).fill(0x1d130f)
-    .ellipse(28, 13, 34, 15).fill(0x1d130f)
-    .ellipse(9, -29, 17, 8).fill(0x392217);
-
-  drawWavyLayer(toppings, 77, 38, 0x621c16);
-  toppings
-    .moveTo(-72, -28)
-    .bezierCurveTo(-44, -43, -10, -14, 72, -30)
-    .bezierCurveTo(54, -10, 14, -20, -72, -8)
-    .bezierCurveTo(-48, 12, 20, -7, 72, 8)
-    .bezierCurveTo(44, 30, -12, 14, -68, 30)
-    .stroke({ color: 0xfbe8a6, width: 7, cap: "round", join: "round" });
-
-  for (let index = 0; index < 58; index += 1) {
-    const x = ((index * 47) % 145) - 72;
-    const y = ((index * 31) % 61) - 30;
-    const color = index % 2 === 0 ? 0x2f6b3a : 0x6e9b3c;
-    toppings.rect(x, y, 3 + (index % 2), 4).fill(color);
-  }
-
-  for (let index = 0; index < 15; index += 1) {
-    const x = ((index * 29) % 48) - 24;
-    const y = -8 + (index % 5) * 4;
-    const lean = index % 2 === 0 ? 8 : -7;
-    toppings
-      .moveTo(x, y)
-      .lineTo(x + lean, y - 15 - (index % 3) * 3)
-      .stroke({
-        color: index % 2 === 0 ? 0xf3b990 : 0xe8926a,
-        width: 3,
-        cap: "round",
-      });
-  }
-
-  toppings
-    .moveTo(-64, -28).bezierCurveTo(-55, -34, -46, -32, -39, -28)
-    .moveTo(20, -34).bezierCurveTo(29, -38, 38, -35, 44, -30)
-    .moveTo(-4, 24).bezierCurveTo(5, 20, 11, 22, 16, 26)
-    .stroke({ color: 0xffffff, alpha: 0.82, width: 3, cap: "round" });
-
-  food.addChild(outer, cookedBand, innerBand, rawFace, cookedFace, burntFace, toppings);
-  cookedFace.visible = false;
-  burntFace.visible = false;
-  toppings.visible = false;
   return {
     container: food,
     setFace(face, heat, squash) {
-      outer.tint = 0xf2c688;
-      cookedBand.tint = interpolateColor(0xe6bc79, 0x704022, heat);
-      innerBand.tint = interpolateColor(0x9a4a22, 0x2a1a12, heat);
-      rawFace.visible = face === "raw";
-      cookedFace.visible = face === "cooked" || face === "finished";
-      burntFace.visible = face === "burnt";
-      toppings.visible = face === "finished";
+      const imageName = face === "burnt"
+        ? "kogekoge"
+        : face === "namayake"
+          ? "namayake"
+          : face === "raw"
+            ? "yakumae"
+            : face === "cooked"
+              ? "kongari"
+              : "okonomiyaki";
+      Object.entries(faces).forEach(([name, sprite]) => {
+        sprite.visible = name === imageName;
+      });
+      food.alpha = 1;
       food.scale.y = squash;
     },
   };
 }
 
-function createHandAndSpatula() {
-  const handAndSpatula = new Container();
-  const blade = new Graphics()
-    .moveTo(-88, -126).lineTo(-72, -144).lineTo(-9, -113)
-    .lineTo(-27, -72).closePath().fill(0xe6e6e6);
-  const bladeLeft = new Graphics()
-    .moveTo(-88, -126).lineTo(-72, -144).lineTo(-57, -136)
-    .lineTo(-47, -82).lineTo(-27, -72).closePath().fill(0xd2d2d2);
-  const bladeRight = new Graphics()
-    .moveTo(-57, -136).lineTo(-9, -113).lineTo(-27, -72)
-    .lineTo(-47, -82).closePath().fill(0xd2d2d2);
-  const handle = new Container();
-  handle.position.set(-46, -92);
-  handle.rotation = -0.29;
-  handle.addChild(
-    new Graphics()
-      .roundRect(-9, -4, 18, 198, 8)
-      .fill(0x6b3a12)
-      .circle(0, 10, 4)
-      .fill(0x8a5a30),
-  );
-  const connector = new Graphics()
-    .rect(-54, -91, 17, 14)
-    .fill(0xc4c4c4);
-  const hand = new Graphics()
-    .moveTo(27, 58).lineTo(51, 41).lineTo(72, 57)
-    .lineTo(62, 84).lineTo(40, 91).lineTo(19, 75)
-    .closePath().fill(0xe5b18c);
-  const forearm = new Graphics()
-    .moveTo(42, 84).lineTo(78, 101).lineTo(115, 145)
-    .lineTo(85, 164).lineTo(48, 123).lineTo(24, 91)
-    .closePath().fill(0xd18e70);
-  handAndSpatula.addChild(
-    handle,
-    blade,
-    bladeLeft,
-    bladeRight,
-    connector,
-    hand,
-    forearm,
-  );
-  return handAndSpatula;
+function createSpatula() {
+  const spatula = new Container();
+  const sprite = new Sprite(Assets.get("./assets/images/hera.png"));
+  sprite.anchor.set(TEXT_CONFIG.centerAnchor);
+  sprite.width = 180;
+  sprite.height = 242;
+  sprite.rotation = -Math.PI / 2;
+  spatula.addChild(sprite);
+  return spatula;
 }
 
 export function createStage2({
@@ -333,7 +233,7 @@ export function createStage2({
       prompt.addChild(promptPrefix, promptSeconds, promptSuffix);
       const food = createOkonomiyaki();
       const steam = new Graphics();
-      const hand = createHandAndSpatula();
+      const spatula = createSpatula();
       const resultPanel = new Graphics();
       const resultTimes = createText("", {
         fill: textConfig.resultTimes.color,
@@ -369,6 +269,7 @@ export function createStage2({
       let spaceHeld = false;
       let spaceStarted = false;
       let resultSubmitted = false;
+      let waitressArrived = false;
       let layoutMetrics;
       let promptFontSize;
       let promptMaxWidth;
@@ -377,6 +278,8 @@ export function createStage2({
       let remarkFontSize;
       let resultTextMaxWidth;
       const enteredAt = Date.now();
+      const waitressEntryDuration = 650;
+      const waitressBounceDuration = 450;
       const baseFoodScale = { x: 1, y: 1 };
 
       function handleResultAction() {
@@ -429,9 +332,9 @@ export function createStage2({
         waitress,
         bubble,
         prompt,
+        spatula,
         food.container,
         steam,
-        hand,
         resultPanel,
         resultTimes,
         resultDifference,
@@ -448,7 +351,7 @@ export function createStage2({
         createShop(scenery, width, height);
         const scale = Math.min(1, width / 420, height / 620);
         waitress.scale.set(scale);
-        waitress.position.set(width * 0.13, height * 0.55);
+        waitress.position.set(width * -0.12, height * 0.60);
         const bubbleWidth = Math.min(
           width - 26,
           width * textConfig.prompt.bubbleWidthRatio,
@@ -480,9 +383,9 @@ export function createStage2({
         food.container.scale.set(scale);
         steam.position.copyFrom(food.container.position);
         steam.scale.set(scale);
-        hand.position.set(width * 0.80, height * 0.83);
-        hand.scale.set(scale * 0.72);
-        hand.rotation = -0.16;
+        spatula.scale.set(scale);
+        spatula.position.set(width + 110 * scale, height * 0.64 + 12 * scale);
+        spatula.visible = false;
         const resultPanelWidth = Math.min(width - 20, 400);
         const resultPanelHeight = textConfig.resultPanel.height;
         const resultPanelY = Math.min(
@@ -536,6 +439,7 @@ export function createStage2({
       }
 
       function updateScene(snapshot, now) {
+        const isReady = snapshot.phase === "ready";
         const isWarming = snapshot.phase === "warming";
         const isPresenting = snapshot.phase === "presenting";
         const heat = snapshot.phase === "ready"
@@ -550,7 +454,7 @@ export function createStage2({
           flip = snapshot.presentationProgress;
           if (flip >= 0.5) {
             face = snapshot.difference < -1
-              ? "raw"
+              ? "namayake"
               : snapshot.difference > 1
                 ? "burnt"
                 : "finished";
@@ -559,7 +463,7 @@ export function createStage2({
           }
         } else if (snapshot.phase === "result") {
           face = snapshot.difference < -1
-            ? "raw"
+            ? "namayake"
             : snapshot.difference > 1
               ? "burnt"
               : "finished";
@@ -593,15 +497,44 @@ export function createStage2({
             });
         }
 
-        if (isWarming) {
-          hand.rotation = -0.16 - Math.sin(snapshot.flipProgress * Math.PI) * 0.45;
+        const isFlipping = isWarming || isPresenting;
+        const flipProgress = isWarming
+          ? snapshot.flipProgress
+          : snapshot.presentationProgress;
+        if (isFlipping && flipProgress < 1) {
+          const approach = flipProgress < 0.32
+            ? flipProgress / 0.32
+            : flipProgress > 0.68
+              ? (1 - flipProgress) / 0.32
+              : 1;
+          const easedApproach = approach * approach * (3 - 2 * approach);
+          const startX = layoutMetrics.width + 110 * baseFoodScale.x;
+          const targetX = layoutMetrics.width * 0.54 + 55 * baseFoodScale.x;
+          const lift = Math.sin(flipProgress * Math.PI) * 24 * baseFoodScale.x;
+          spatula.position.set(
+            startX + (targetX - startX) * easedApproach,
+            layoutMetrics.height * 0.64 + 12 * baseFoodScale.x - lift,
+          );
+          spatula.rotation = -Math.sin(flipProgress * Math.PI) * 0.1;
+          spatula.visible = true;
         } else {
-          hand.rotation = -0.16;
+          spatula.visible = false;
+          spatula.rotation = 0;
         }
 
-        const entrance = Math.min((now - enteredAt) / 550, 1);
-        const easedEntrance = entrance * entrance * (3 - 2 * entrance);
-        waitress.position.x = layoutMetrics.width * (-0.12 + 0.25 * easedEntrance);
+        const entranceElapsed = now - enteredAt;
+        const entrance = Math.min(entranceElapsed / waitressEntryDuration, 1);
+        const easedEntrance = 1 - (1 - entrance) ** 3;
+        const bounceElapsed = Math.max(entranceElapsed - waitressEntryDuration, 0);
+        const bounce = Math.sin(bounceElapsed / 70) * Math.exp(-bounceElapsed / 220);
+        waitressArrived = entranceElapsed
+          >= waitressEntryDuration + waitressBounceDuration;
+        waitress.position.set(
+          layoutMetrics.width * (-0.12 + 0.25 * easedEntrance + 0.018 * bounce),
+          layoutMetrics.height * 0.60 - bounce * layoutMetrics.height * 0.012,
+        );
+        bubble.visible = waitressArrived && (isReady || isWarming);
+        prompt.visible = bubble.visible;
 
         if (isPresenting && snapshot.presentationProgress >= 1) {
           game.completePresentation();
@@ -621,7 +554,7 @@ export function createStage2({
           { text: promptSeconds, fontSize: promptFontSize * 1.8 },
           { text: promptSuffix, fontSize: promptFontSize },
         ], promptMaxWidth, textConfig.prompt.secondsGap);
-        bubble.visible = isReady || isWarming;
+        bubble.visible = waitressArrived && (isReady || isWarming);
         prompt.visible = bubble.visible;
         buttonLabel.text = isReady
           ? "押してひっくり返す"

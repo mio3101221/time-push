@@ -1,9 +1,20 @@
-import { Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { TEXT_CONFIG } from "./config.js";
 import { fitTextToWidth } from "./fitText.js";
-import { createStage, getStages } from "./stages/index.js";
+import { createStage, getStages } from "./stages/index.js?v=mug-center-above-button";
+import { createSandal } from "./stages/stage1.js";
+import { createOkonomiyaki } from "./stages/stage2.js?v=bubble-right";
+import { createHatchling } from "./stages/stage3.js";
+import { createEarthIcon } from "./stages/stage5.js?v=earth-only";
 
 const roundScore = 100;
+const evaluationRoundNames = {
+  1: "草履あたため",
+  2: "お好み焼きあたため",
+  3: "卵あたため",
+  4: "乾杯の場あたため",
+  5: "地球温め",
+};
 
 export function calculateRoundScore(difference) {
   return Math.max(0, Math.floor(roundScore - Math.abs(difference) * 50));
@@ -85,6 +96,57 @@ function createRoundIntro(round, index, onComplete) {
   };
 }
 
+function getEvaluationScoreColor(score, config) {
+  if (score >= config.goldThreshold) {
+    return config.scoreColorGold;
+  }
+  if (score >= config.orangeThreshold) {
+    return config.scoreColorOrange;
+  }
+  if (score >= config.grayThreshold) {
+    return config.scoreColorGray;
+  }
+  return config.scoreColorBlue;
+}
+
+function createEvaluationMug() {
+  const mug = new Container();
+  mug.addChild(
+    new Graphics()
+      .roundRect(-13, -19, 26, 38, 4)
+      .fill(0xe4a52e)
+      .roundRect(-13, -19, 26, 38, 4)
+      .fill({ color: 0xffffff, alpha: 0.1 })
+      .stroke({ color: 0xfff1d0, width: 3 })
+      .ellipse(0, -17, 10, 4)
+      .fill(0xfff3cf)
+      .moveTo(13, -11)
+      .bezierCurveTo(27, -13, 27, 11, 13, 9)
+      .stroke({ color: 0xfff1d0, width: 4 }),
+  );
+  return mug;
+}
+
+function createEvaluationIcon(stageNumber) {
+  if (stageNumber === 1) {
+    const sandal = createSandal();
+    sandal.setHeat(0);
+    return sandal.container;
+  }
+  if (stageNumber === 2) {
+    const okonomiyaki = createOkonomiyaki();
+    okonomiyaki.setFace("finished", 1, 1);
+    return okonomiyaki.container;
+  }
+  if (stageNumber === 3) {
+    return createHatchling(false, { includeShellPieces: false });
+  }
+  if (stageNumber === 5) {
+    return createEarthIcon();
+  }
+  return createEvaluationMug();
+}
+
 function createEvaluationScreen(results, onRetry, onHome) {
   const maximum = results.length * roundScore;
   const total = results.reduce((sum, result) => sum + result.score, 0);
@@ -94,12 +156,13 @@ function createEvaluationScreen(results, onRetry, onHome) {
     mount(app) {
       const {
         heading: headingConfig,
-        rows: rowsConfig,
+        cards: cardsConfig,
         total: totalConfig,
         rank: rankConfig,
         buttonLabel: buttonLabelConfig,
         button: buttonConfig,
       } = TEXT_CONFIG.evaluation;
+      const animationStartedAt = Date.now();
       const backdrop = new Graphics();
       const heading = new Text({
         text: "あたため評価",
@@ -109,20 +172,61 @@ function createEvaluationScreen(results, onRetry, onHome) {
           fontSize: headingConfig.fontSize,
         },
       });
-      const rows = results.map((result, index) => {
+      const cards = results.map((result, index) => {
         const sign = result.difference < 0 ? "-" : "+";
-        return new Text({
-          text: `ROUND${index + 1} ${result.name}\n目標 ${result.targetSeconds.toFixed(1)}秒　実際 ${result.elapsedSeconds.toFixed(1)}秒\n差 ${sign}${Math.abs(result.difference).toFixed(1)}秒　${result.score}点`,
+        const stageNumber = result.stageNumber ?? index + 1;
+        const icon = createEvaluationIcon(stageNumber);
+        const iconBounds = icon.getLocalBounds();
+        icon.pivot.set(
+          iconBounds.x + iconBounds.width / 2,
+          iconBounds.y + iconBounds.height / 2,
+        );
+        const detail = new Text({
+          text: `目標 ${result.targetSeconds.toFixed(2)}秒　実際 ${result.elapsedSeconds.toFixed(2)}秒　差 ${sign}${Math.abs(result.difference).toFixed(2)}秒`,
           style: {
-            fill: rowsConfig.color,
-            fontFamily: rowsConfig.fontFamily,
-            fontSize: rowsConfig.fontSize,
-            lineHeight: rowsConfig.lineHeight,
+            fill: cardsConfig.detailColor,
+            fontFamily: cardsConfig.fontFamily,
+            fontSize: cardsConfig.detailFontSize,
           },
         });
+        const label = new Text({
+          text: `ROUND${index + 1} ${evaluationRoundNames[stageNumber] ?? result.name}`,
+          style: {
+            fill: cardsConfig.labelColor,
+            fontFamily: cardsConfig.fontFamily,
+            fontSize: cardsConfig.labelFontSize,
+            fontWeight: "700",
+          },
+        });
+        const score = new Text({
+          text: `${result.score}点`,
+          style: {
+            fill: getEvaluationScoreColor(result.score, cardsConfig),
+            fontFamily: cardsConfig.fontFamily,
+            fontSize: cardsConfig.scoreFontSize,
+            fontWeight: "700",
+          },
+        });
+        const panel = new Graphics();
+        const progressTrack = new Graphics();
+        const progressFill = new Graphics();
+        detail.anchor.set(0, TEXT_CONFIG.centerAnchor);
+        label.anchor.set(0, TEXT_CONFIG.centerAnchor);
+        score.anchor.set(1, TEXT_CONFIG.centerAnchor);
+        return {
+          detail,
+          icon,
+          iconBounds,
+          label,
+          panel,
+          progressFill,
+          progressTrack,
+          result,
+          score,
+        };
       });
       const totalText = new Text({
-        text: `合計 ${total} / ${maximum}点`,
+        text: `合計 0 / ${maximum}点`,
         style: {
           fill: totalConfig.color,
           fontFamily: totalConfig.fontFamily,
@@ -130,14 +234,21 @@ function createEvaluationScreen(results, onRetry, onHome) {
           fontWeight: "700",
         },
       });
+      const rankStamp = new Container();
+      const rankStampFrame = new Graphics();
       const rankText = new Text({
         text: getTitle(total, maximum),
         style: {
-          fill: rankConfig.color,
+          fill: rankConfig.textColor,
           fontFamily: rankConfig.fontFamily,
-          fontSize: rankConfig.fontSize,
+          fontSize: totalConfig.fontSize,
+          fontWeight: "700",
         },
       });
+      rankText.anchor.set(TEXT_CONFIG.centerAnchor);
+      rankStamp.addChild(rankStampFrame, rankText);
+      rankStamp.rotation = rankConfig.rotation;
+      rankStamp.alpha = 0;
       const retryButton = new Graphics();
       const retryLabel = new Text({
         text: "もう一度挑戦",
@@ -159,7 +270,7 @@ function createEvaluationScreen(results, onRetry, onHome) {
         },
       });
 
-      [heading, ...rows, totalText, rankText, retryLabel, homeLabel].forEach((text) =>
+      [heading, totalText, retryLabel, homeLabel].forEach((text) =>
         text.anchor.set(TEXT_CONFIG.centerAnchor));
       retryButton.eventMode = "static";
       retryButton.cursor = "pointer";
@@ -167,7 +278,25 @@ function createEvaluationScreen(results, onRetry, onHome) {
       homeButton.eventMode = "static";
       homeButton.cursor = "pointer";
       homeButton.on("pointertap", onHome);
-      app.stage.addChild(backdrop, heading, ...rows, totalText, rankText, retryButton, homeButton, retryLabel, homeLabel);
+      app.stage.addChild(
+        backdrop,
+        heading,
+        ...cards.flatMap((card) => [
+          card.panel,
+          card.progressTrack,
+          card.progressFill,
+          card.icon,
+          card.label,
+          card.score,
+          card.detail,
+        ]),
+        totalText,
+        rankStamp,
+        retryButton,
+        homeButton,
+        retryLabel,
+        homeLabel,
+      );
 
       function drawButton(button, x, y, width) {
         button.position.set(x, y);
@@ -189,50 +318,160 @@ function createEvaluationScreen(results, onRetry, onHome) {
         heading.position.set(width * headingConfig.xRatio, height * headingConfig.yRatio);
         fitTextToWidth(heading, width - 40, heading.style.fontSize);
 
-        const rowStart = height * rowsConfig.startYRatio;
-        const rowGap = Math.min(
-          rowsConfig.rowGapMax,
-          (height * rowsConfig.availableHeightRatio) / Math.max(results.length, 1),
+        const cardX = cardsConfig.cardHorizontalInset;
+        const cardWidth = width - cardX * 2;
+        const cardStartY = height * cardsConfig.cardStartYRatio;
+        const cardSlotHeight = (height * cardsConfig.cardAreaHeightRatio)
+          / Math.max(cards.length, 1);
+        const cardHeight = Math.min(
+          cardsConfig.cardMaxHeight,
+          cardSlotHeight - cardsConfig.progressHeight - cardsConfig.progressGap,
         );
-        rows.forEach((row, index) => {
-          row.style.fontSize = Math.max(
-            rowsConfig.minFontSize,
-            Math.min(
-              rowsConfig.maxFontSize,
-              width * rowsConfig.widthRatio,
-              rowGap * rowsConfig.rowGapFontRatio,
-            ),
+        const progressWidth = Math.max(0, cardWidth - cardsConfig.progressInsetX * 2);
+        const detailWidth = Math.max(
+          0,
+          cardWidth - cardsConfig.iconAreaWidth - cardsConfig.contentRightInset - 8,
+        );
+        cards.forEach((card, index) => {
+          const cardY = cardStartY + cardSlotHeight * index;
+          card.panel.clear()
+            .roundRect(0, 0, cardWidth, cardHeight, cardsConfig.cardCornerRadius)
+            .fill(cardsConfig.cardFill)
+            .stroke({ color: cardsConfig.cardBorder, width: 1 });
+          card.panel.position.set(cardX, cardY);
+
+          card.icon.position.set(
+            cardX + cardsConfig.iconAreaWidth / 2,
+            cardY + cardHeight / 2,
           );
-          row.style.lineHeight = Math.min(
-            rowsConfig.maxLineHeight,
-            rowGap * rowsConfig.lineHeightRowGapRatio,
+          const iconBoxSize = Math.min(
+            cardsConfig.iconAreaWidth - cardsConfig.iconInset * 2,
+            cardHeight - cardsConfig.iconInset * 2,
           );
-          row.position.set(
-            width * rowsConfig.xRatio,
-            rowStart + rowGap * index,
+          const iconScale = iconBoxSize
+            / Math.max(card.iconBounds.width, card.iconBounds.height);
+          card.icon.scale.set(iconScale);
+
+          const scoreFontSize = Math.min(
+            cardsConfig.scoreMaxFontSize,
+            width * cardsConfig.scoreWidthRatio,
+            cardHeight * cardsConfig.scoreHeightRatio,
           );
-          fitTextToWidth(row, width - 40, row.style.fontSize);
+          card.score.style.fontSize = scoreFontSize;
+          card.score.position.set(
+            cardX + cardWidth - cardsConfig.contentRightInset,
+            cardY + cardHeight * cardsConfig.scoreYRatio,
+          );
+          const labelFontSize = Math.min(
+            cardsConfig.labelMaxFontSize,
+            width * cardsConfig.labelWidthRatio,
+            cardHeight * 0.34,
+          );
+          card.label.style.fontSize = labelFontSize;
+          const scoreWidth = card.score.width;
+          const labelX = cardX + cardsConfig.iconAreaWidth + 8;
+          const labelMaxWidth = Math.max(
+            0,
+            cardX + cardWidth - cardsConfig.contentRightInset - scoreWidth - 8 - labelX,
+          );
+          card.label.position.set(
+            labelX,
+            cardY + cardHeight * cardsConfig.scoreYRatio,
+          );
+          fitTextToWidth(card.label, labelMaxWidth, labelFontSize);
+
+          const detailFontSize = Math.min(
+            cardsConfig.detailMaxFontSize,
+            width * cardsConfig.detailWidthRatio,
+            cardSlotHeight * cardsConfig.detailFontHeightRatio,
+          );
+          card.detail.style.fontSize = detailFontSize;
+          card.detail.style.lineHeight = detailFontSize;
+          card.detail.position.set(
+            cardX + cardsConfig.iconAreaWidth + 8,
+            cardY + cardHeight * cardsConfig.detailsYRatio,
+          );
+          fitTextToWidth(card.detail, detailWidth, detailFontSize);
+
+          const progressX = cardX + cardsConfig.progressInsetX;
+          const progressY = cardY + cardHeight - cardsConfig.progressHeight;
+          card.progressTrack.clear()
+            .roundRect(
+              0,
+              0,
+              progressWidth,
+              cardsConfig.progressHeight,
+              cardsConfig.progressHeight / 2,
+            )
+            .fill(cardsConfig.progressTrackColor)
+            .position.set(progressX, progressY);
+          const scoreProgressWidth = progressWidth * card.result.score / roundScore;
+          card.progressFill.clear();
+          if (scoreProgressWidth > 0) {
+            card.progressFill
+              .roundRect(
+                0,
+                0,
+                scoreProgressWidth,
+                cardsConfig.progressHeight,
+                cardsConfig.progressHeight / 2,
+              )
+              .fill(getEvaluationScoreColor(card.result.score, cardsConfig))
+              .position.set(progressX, progressY);
+          }
         });
 
-        const summaryY = Math.min(
-          height * totalConfig.maxYRatio,
-          rowStart + rowGap * results.length + totalConfig.afterRowsGap,
-        );
         totalText.style.fontSize = Math.min(
           totalConfig.maxFontSize,
           width * totalConfig.widthRatio,
         );
-        totalText.position.set(width * totalConfig.xRatio, summaryY);
+        totalText.position.set(
+          width * totalConfig.xRatio,
+          height * totalConfig.yRatio,
+        );
         fitTextToWidth(totalText, width - 40, totalText.style.fontSize);
-        rankText.style.fontSize = Math.min(
-          rankConfig.maxFontSize,
-          width * rankConfig.widthRatio,
+        const totalBottom = totalText.position.y + totalText.height / 2;
+        const buttonTop = height - buttonConfig.yOffset - 23;
+        const availableStampHeight = buttonTop - totalBottom;
+        const rotationSin = Math.abs(Math.sin(rankConfig.rotation));
+        const rotationCos = Math.abs(Math.cos(rankConfig.rotation));
+        const stampWidthForMinHeight = (
+          availableStampHeight
+          - rankConfig.stampGap * 2
+          - rankConfig.stampMinHeight * rotationCos
+        ) / rotationSin;
+        const stampWidth = Math.max(0, Math.min(
+          rankConfig.stampMaxWidth,
+          width * rankConfig.stampWidthRatio,
+          stampWidthForMinHeight,
+        ));
+        const stampHeight = Math.max(rankConfig.stampMinHeight, Math.min(
+          rankConfig.stampMaxHeight,
+          (
+            availableStampHeight
+            - stampWidth * rotationSin
+            - rankConfig.stampGap * 2
+          ) / rotationCos,
+        ));
+        rankStampFrame.clear()
+          .rect(
+            -stampWidth / 2,
+            -stampHeight / 2,
+            stampWidth,
+            stampHeight,
+          )
+          .fill(rankConfig.color);
+        rankText.style.fontSize = totalText.style.fontSize;
+        rankText.position.set(0, 0);
+        fitTextToWidth(
+          rankText,
+          stampWidth - rankConfig.stampTextInsetX * 2,
+          totalText.style.fontSize,
         );
-        rankText.position.set(
+        rankStamp.position.set(
           width * rankConfig.xRatio,
-          summaryY + rankConfig.yOffset,
+          (totalBottom + buttonTop) / 2,
         );
-        fitTextToWidth(rankText, width - 40, rankText.style.fontSize);
 
         const buttonWidth = Math.min(180, (width - 36) / 2);
         drawButton(
@@ -261,9 +500,29 @@ function createEvaluationScreen(results, onRetry, onHome) {
         fitTextToWidth(homeLabel, buttonWidth - 24, homeLabel.style.fontSize);
       }
 
+      function animateSummary() {
+        const elapsed = Date.now() - animationStartedAt;
+        const progress = Math.min(elapsed / totalConfig.countUpDuration, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        totalText.text = `合計 ${Math.floor(total * easedProgress)} / ${maximum}点`;
+
+        const stampProgress = Math.min(
+          Math.max((elapsed - totalConfig.countUpDuration) / rankConfig.stampDuration, 0),
+          1,
+        );
+        const stampScale = 0.68 + stampProgress * 0.32;
+        rankStamp.scale.set(stampScale);
+        rankStamp.alpha = stampProgress;
+      }
+
       layout();
+      animateSummary();
       app.renderer.on("resize", layout);
-      return () => app.renderer.off("resize", layout);
+      app.ticker.add(animateSummary);
+      return () => {
+        app.renderer.off("resize", layout);
+        app.ticker.remove(animateSummary);
+      };
     },
   };
 }
@@ -299,6 +558,7 @@ export function createRoundFlow(scene, onHome) {
           results.push({
             ...result,
             name: round.name,
+            stageNumber: round.number,
             score: calculateRoundScore(result.difference),
           });
           showRound(index + 1);

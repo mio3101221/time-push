@@ -1,9 +1,26 @@
-import { Application, Container, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+import { Application, Assets, Container, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 import { CANVAS_CONFIG, TEXT_CONFIG } from "./config.js";
 import { fitTextToWidth } from "./fitText.js";
 
 export async function createScene() {
   const titleConfig = TEXT_CONFIG.globalTitle;
+  await Assets.load([
+    "./assets/images/yakumae.png",
+    "./assets/images/okonomiyaki.png",
+    "./assets/images/kogekoge.png",
+    "./assets/images/namayake.png",
+    "./assets/images/hera.png",
+    "./assets/images/torinosu.png",
+    "./assets/images/kongari.png",
+    "./assets/images/ojisan.png",
+    "./assets/images/obatyan.png",
+    "./assets/images/wakatesyain.png",
+    "./assets/images/kakyuubusi.png",
+    "./assets/images/chikyuu.png",
+    "./assets/images/kamisama.png",
+    "./assets/images/mannmosu.png",
+    "./assets/images/nagadukue.png",
+  ]);
   const brushFonts = await document.fonts.load(`400 ${titleConfig.fontSize}px "Yuji Boku"`);
   if (brushFonts.length === 0) {
     throw new Error("The Yuji Boku web font could not be loaded.");
